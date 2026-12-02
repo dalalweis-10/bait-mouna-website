@@ -7,6 +7,7 @@ import RegisterPage from './pages/auth/RegisterPage'
 import GrandmotherDetailsPage from './pages/grandmothers/GrandmotherDetailsPage'
 import ProductsPage from './pages/products/ProductsPage'
 import ProductDetailsPage from './pages/products/ProductDetailsPage'
+import CustomBoxPage from './pages/boxes/CustomBoxPage'
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
         <Route path="products" element={<ProductsPage />} />
         <Route path="products" element={<ProductsPage />} />
          <Route path="products/:id" element={<ProductDetailsPage />} />
+         <Route path="custom-box" element={<CustomBoxPage />} />
       </Route>
     </Routes>
   )

@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom'
 import { FiArrowLeft, FiGift } from 'react-icons/fi'
 
 export default function CustomBoxBanner({
-  title = 'نمليتك على ذوقك',
-  description = 'اختاروا المنتجات التي تحبونها، واجمعوها ببوكس واحد يناسب ذوقكم.',
-  label = 'أنشئ بوكسك الخاص',
-  to = '/custom-box', // TODO: لا يوجد Route بهذا المسار بعد
+  title = 'صندوقك على ذوقك',
+  description = 'اختر المنتجات اللي بتحبّها واجمعها بصندوق واحد يناسب ذوقك.',
+  label = 'أنشئ صندوقك',
+  to = '/custom-box',
   ornament,
 }) {
   return (
