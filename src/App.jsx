@@ -1,10 +1,24 @@
+import { Route, Routes } from 'react-router-dom'
+import MainLayout from './components/MainLayout'
+import HomePage from './pages/home/HomePage'
+import GrandmothersPages from './pages/grandmothers/GrandmothersPages'
+import LoginPage from './pages/auth/LoginPage'
+import RegisterPage from './pages/auth/RegisterPage'
+import GrandmotherDetailsPage from './pages/grandmothers/GrandmotherDetailsPage'
+import ProductsPage from './pages/products/ProductsPage'
+
 function App() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-emerald-50">
-      <h1 className="text-4xl font-bold text-emerald-700">
-        بيت مونة للجدات 🌿
-      </h1>
-    </div>
+    <Routes>
+      <Route element={<MainLayout />}>
+        <Route index element={<HomePage />} />
+        <Route path="grandmothers" element={<GrandmothersPages />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+        <Route path="grandmothers/:id" element={<GrandmotherDetailsPage />} />
+        <Route path="products" element={<ProductsPage />} />
+      </Route>
+    </Routes>
   )
 }
 
