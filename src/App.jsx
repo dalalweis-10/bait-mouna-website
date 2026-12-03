@@ -8,7 +8,7 @@ import GrandmotherDetailsPage from './pages/grandmothers/GrandmotherDetailsPage'
 import ProductsPage from './pages/products/ProductsPage'
 import ProductDetailsPage from './pages/products/ProductDetailsPage'
 import CustomBoxPage from './pages/boxes/CustomBoxPage'
-import SubscriptionsPage from './pages/subscriptions/SubscriptionsPage'
+import SubscriptionRoutes from './pages/subscriptions/SubscriptionRoutes'
 
 function App() {
   return (
@@ -24,7 +24,7 @@ function App() {
         <Route path="products" element={<ProductsPage />} />
          <Route path="products/:id" element={<ProductDetailsPage />} />
          <Route path="custom-box" element={<CustomBoxPage />} />
-         <Route path="subscriptions" element={<SubscriptionsPage />} />
+         <Route path="subscriptions/*" element={<SubscriptionRoutes />} />
       </Route>
     </Routes>
   )
