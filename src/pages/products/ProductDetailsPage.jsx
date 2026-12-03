@@ -182,7 +182,7 @@ export default function ProductDetailsPage() {
         </p>
       )}
 
-      <ProductContents items={product.contents} />
+      <ProductContents items={product.contents} />ٍ
       <ProductStory story={product.story} />
       <ProductReviews
         rating={product.rating}
