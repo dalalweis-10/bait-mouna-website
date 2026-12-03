@@ -15,3 +15,15 @@ export async function getProducts(params) {
   // TODO (API): إذا كانت القائمة داخل حقل (مثل data.items) عدّل هنا
   return (Array.isArray(data) ? data : []).map(mapProduct)
 }
+// TODO (API): دالة تستقبل id وترجع مسار تفاصيل البوكس الحقيقي. لم أخترع مساراً.
+export const getProductDetailsUrl = null
+
+export const isProductDetailsApiReady = typeof getProductDetailsUrl === 'function'
+
+// TODO (API): حوّل رد السيرفر لشكل MOCK_PRODUCT الموجود بـ ProductDetailsPage.jsx
+const mapProductDetails = (data) => data
+
+export async function getProductDetails(id) {
+  const { data } = await axiosInstance.get(getProductDetailsUrl(id))
+  return mapProductDetails(data)
+}

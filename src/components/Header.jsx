@@ -5,7 +5,7 @@ import { FiBox, FiMenu, FiX } from 'react-icons/fi'
 // TODO: بعض هذه المسارات ليس لها Route في App.jsx بعد
 const NAV_LINKS = [
   { id: 'grandmothers', label: 'الجدات', to: '/grandmothers' },
-  { id: 'boxes', label: 'البوكسات', to: '/products' },
+  { id: 'boxes', label: 'الصناديق', to: '/products' },
   { id: 'subscriptions', label: 'الاشتراكات', to: '/subscriptions' },
   { id: 'occasions', label: 'المناسبات والهدايا', to: '/occasions' },
   { id: 'international', label: 'طلبات الشحن الدولي', to: '/international-orders' },

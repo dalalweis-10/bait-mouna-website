@@ -9,7 +9,7 @@ import picklesBoxImage from '../../../../assets/Background+HorizontalBorder.png'
 const DEFAULT_PRODUCTS = [
   {
     id: 'olive-box',
-    name: 'بوكس مونة الزيتون',
+    name: 'صندوق مونة الزيتون',
     grandmaName: 'أم خليل',
     description:
       'تشكيلة موسم القطاف تضم مرطبانات زيتون أخضر وأسود وزيتون مكبوس بالليمون، مع قنينة زيت زيتون بكر معصور على البارد.',
@@ -18,7 +18,7 @@ const DEFAULT_PRODUCTS = [
   },
   {
     id: 'breakfast-box',
-    name: 'بوكس الفطور الشامي',
+    name: 'صندوق الفطور الشامي',
     grandmaName: 'أم فؤاد',
     description:
       'فطور الصباح الدافي على سفرة العائلة: لبنة مكعزلة بزيت الزيتون، زيتون أخضر مرصوص، زعتر بلدي بالسمسم، ومربى تين بيتي.',
@@ -27,7 +27,7 @@ const DEFAULT_PRODUCTS = [
   },
   {
     id: 'pickles-box',
-    name: 'بوكس المخللات البيتية',
+    name: 'صندوق المخللات البيتية',
     grandmaName: 'أم نادر',
     description:
       'مقرمشات العائلة الشامية من خيار مكبوس بالثوم، لفت وردي مصبوغ بالشمندر، وقليلة حارة ومخللات مشكلة بدون مواد حافظة.',
@@ -52,7 +52,7 @@ export default function ProductsSection({ products = DEFAULT_PRODUCTS, onOrder }
       <div className="rounded-(--radius-xl)  bg-(--color-surface-warm) p-(--space-4) shadow-(--shadow-card) md:p-(--space-6)">
         <header className="mb-(--space-6) flex flex-wrap items-center justify-between gap-(--space-3) border-b border-(--color-border-soft) pb-(--space-4)">
           <h2 className="text-[length:var(--font-h4)] leading-[1.4]">
-            البوكسات الأكثر طلباً من مطبخ الجدات
+            الصناديق الأكثر طلباً من مطبخ الجدات
           </h2>
           <Link
             to="/products"
@@ -89,11 +89,11 @@ export default function ProductsSection({ products = DEFAULT_PRODUCTS, onOrder }
                       onClick={() => handleOrder(product)}
                       className="interactive-button rounded-(--radius-md) bg-(--color-primary) px-(--space-5) py-(--space-2) text-[length:var(--font-label-2)] text-(--color-on-primary) hover:bg-(--color-primary-dark)"
                     >
-                      اطلب البوكس
+                  اطلب الصندوق
                     </button>
                     <div className="text-end">
                       <span className="block text-[length:var(--font-caption)] text-(--color-text-secondary)">
-                        سعر البوكس
+                    سعر الصندوق
                       </span>
                       <span className="text-[length:var(--font-label-1)] font-bold text-(--color-accent)">
                         {product.price} $

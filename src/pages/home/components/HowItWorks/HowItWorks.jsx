@@ -12,8 +12,8 @@ const DEFAULT_STEPS = [
   {
     id: 'order',
     icon: FiPackage,
-    title: 'طلب البوكس',
-    description: 'اختر من بوكسات المونة والأكلات البيتية ما يليق بسفرتك.',
+    title: 'طلب الصندوق',
+    description: 'اختر من صناديق المونة والأكلات البيتية ما يليق بسفرتك.',
   },
   {
     id: 'cook',

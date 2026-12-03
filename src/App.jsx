@@ -6,6 +6,7 @@ import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import GrandmotherDetailsPage from './pages/grandmothers/GrandmotherDetailsPage'
 import ProductsPage from './pages/products/ProductsPage'
+import ProductDetailsPage from './pages/products/ProductDetailsPage'
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         <Route path="register" element={<RegisterPage />} />
         <Route path="grandmothers/:id" element={<GrandmotherDetailsPage />} />
         <Route path="products" element={<ProductsPage />} />
+        <Route path="products/:id" element={<ProductDetailsPage />} />
       </Route>
     </Routes>
   )

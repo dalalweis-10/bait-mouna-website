@@ -27,9 +27,9 @@ const MOCK_GRANDMOTHER = {
     audioTitle: 'اسمعوا حكايتها بصوتها',
   },
   boxes: [
-    { id: 'box-1', name: 'بوكس ضيافة ستّي', price: 42, image: null, description: 'تشكيلة ضيافة بيتية فيها مربّى ومخللات وزيتون ومكدوس.' },
-    { id: 'box-2', name: 'بوكس سفرة البيت', price: 46, image: null, description: 'تشكيلة أكلات بيتية محضّرة بعناية مع وصفات العائلة.' },
-    { id: 'box-3', name: 'بوكس المونة البلدية', price: 39, image: null, description: 'مجموعة مونة بلدية من خيار ومكدوس وزيتون وربّ البندورة.' },
+    { id: 'box-1', name: 'صندوق ضيافة ستّي', price: 42, image: null, description: 'تشكيلة ضيافة بيتية فيها مربّى ومخللات وزيتون ومكدوس.' },
+    { id: 'box-2', name: 'صندوق سفرة البيت', price: 46, image: null, description: 'تشكيلة أكلات بيتية محضّرة بعناية مع وصفات العائلة.' },
+    { id: 'box-3', name: 'صندوق المونة البلدية', price: 39, image: null, description: 'مجموعة مونة بلدية من خيار ومكدوس وزيتون وربّ البندورة.' },
   ],
   dishes: [
     { id: 'dish-1', name: 'ورق عنب', price: 22, image: null, description: 'ورق عنب محشي بالأرز واللحم أو بالزيت، يلفّ بيد خبيرة.' },
@@ -81,12 +81,12 @@ export default function GrandmotherDetailsPage() {
 
       <GrandmotherItemsSection
         id="boxes-title"
-        title={`بوكسات ${grandmother.name}`}
+        title={`صناديق ${grandmother.name}`}
         subtitle="تشكيلات بيتية صنعتها بمحبة، لتوصلكم أطيب نكهات البيت."
-        linkLabel="تصفّح جميع البوكسات"
+        linkLabel="تصفّح جميع الصناديق"
         linkTo="/products"
         items={grandmother.boxes}
-        actionLabel="اطلب البوكس"
+        actionLabel="اطلب الصندوق"
         onAction={handleItemAction}
       />
 
@@ -105,7 +105,7 @@ export default function GrandmotherDetailsPage() {
 
       <GrandmotherCta
         title="خلّوا طعمة البيت توصل لعندكم"
-        label="تصفّح بوكسات مطبخية"
+        label="تصفّح صناديق مطبخية"
         to="/products"
       />
     </>
