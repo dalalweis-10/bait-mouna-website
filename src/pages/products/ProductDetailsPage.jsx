@@ -1,202 +1,334 @@
-import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import useProductDetails from '../../hooks/useProductDetails'
-import { isProductDetailsApiReady } from '../../services/productsService'
-import ProductOverview from './components/ProductOverview/ProductOverview'
-import ProductContents from './components/ProductContents/ProductContents'
-import ProductStory from './components/ProductStory/ProductStory'
-import ProductReviews from './components/ProductReviews/ProductReviews'
-import RelatedProducts from './components/RelatedProducts/RelatedProducts'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import {
+  FiArchive,
+  FiCheck,
+  FiClock,
+  FiMinus,
+  FiPlus,
+  FiShoppingBag,
+  FiUnlock,
+} from 'react-icons/fi'
+import Button from '../../components/common/Button'
+import GrandmotherItemCard from '../grandmothers/components/GrandmotherItemCard/GrandmotherItemCard'
+import SectionHeading from '../grandmothers/components/sectionHeading/SectionHeading'
 
-// TODO (أنت، اختياري): الصور اختيارية، image: null يعرض مربع بيج. لإضافة صورة استوردها هنا:
-// import mainImage from '../../assets/اسم-الصورة.png'
-
-// TODO (API): بيانات مؤقتة من التصميم (النصوص من لقطة صغيرة فراجعها).
-// هذا هو الشكل الذي تتوقعه الصفحة، وعند ربط الـ API حوّل الرد إليه داخل productsService.js
-const MOCK_PRODUCT = {
-  id: 'baladiya',
-  name: 'صندوق المونة البلدية',
-  description:
-    'من خيرات البيت البلدي، جمعتكم أم العبد تشكيلة من أطيب أصناف المونة المحضّرة على أصولها وبوصفاتها الأصيلة.',
-  price: 58,
-  currency: '$',
-  image: null,
-  available: true,
-  rating: 4.9,
-  reviewsCount: 42,
-  grandmotherName: 'أم العبد',
-  shippingNote: 'منتج قابل للشحن الدولي',
-  contents: [
-    {
-      id: 'c1',
-      name: 'المكدوس البلدي',
-      image: null,
-      quantityLabel: 'مرطبان 750 غ',
-      description: 'باذنجان بلدي صغير محشي بالجوز والفليحة المجففة، مكبوس بزيت الزيتون.',
-    },
-    {
-      id: 'c2',
-      name: 'الزيتون المكبوس',
-      image: null,
-      quantityLabel: 'مرطبان 650 غ',
-      description: 'زيتون أخضر بلدي مكبوس بشرائح الليمون والفلفلة على الطريقة البيتية.',
-    },
-    {
-      id: 'c3',
-      name: 'الزعتر البلدي',
-      image: null,
-      quantityLabel: 'عبوة 400 غ',
-      description: 'زعتر بري مطحون مع السمسم المحمص والسماق البلدي.',
-    },
-    {
-      id: 'c4',
-      name: 'دبس الفليحة',
-      image: null,
-      quantityLabel: 'مرطبان 500 غ',
-      description: 'فليحة حمراء مغلية بالسكر ومطحونة بنكهة بيتية أصيلة.',
-    },
-    {
-      id: 'c5',
-      name: 'المخللات المشكلة',
-      image: null,
-      quantityLabel: 'مرطبان 650 غ',
-      description: 'تشكيلة مقرمشة من الخيار والجزر والقرنبيط والفلفل الحار.',
-    },
-  ],
-  story: {
-    text: 'في بيت أم العبد، تبدأ حكاية المونة مع شمس الصيف وأوائل الخريف: تختار حبات الباذنجان والزيتون والفليحة بنفسها، وتحضّرها على مهل كما تعلّمت من أمها وجدتها. كل مرطبان يُكبس بزيت الزيتون الصافي والملح الصخري دون أي إضافات، ليحفظ طعم الضيعة ودفء مائدة العائلة أينما كنتم.',
+const products = [
+  {
+    id: 'makdous',
+    name: 'المكدوس البلدي',
+    image: 'makdous.webp',
+    description: 'مكدوس بيتي على أصوله، محشو بالجوز والفليفلة والثوم، ومحفوظ بزيت الزيتون.',
+    price: 14,
+    sizes: [
+      { name: 'صغير', weight: '٥٠٠ غ', price: 14 },
+      { name: 'وسط', weight: '٨٥٠ غ', price: 22 },
+      { name: 'كبير', weight: '١٫٥ كغ', price: 36 },
+    ],
+    ingredients: [
+      { name: 'الباذنجان', description: 'حبّات بلدية صغيرة' },
+      { name: 'الجوز', description: 'جوز بلدي مفروم' },
+      { name: 'الفليفلة', description: 'فليفلة حمراء مطحونة' },
+      { name: 'الثوم', description: 'ثوم بلدي مهروس' },
+      { name: 'زيت الزيتون', description: 'زيت زيتون بكر' },
+      { name: 'الملح', description: 'ملح خشن' },
+    ],
+    preparation: 'يُصفّى الباذنجان البلدي، ثم يُحشى بالجوز والفليفلة والثوم ويُغمر بزيت الزيتون.',
+    notes: [
+      {
+        label: 'طريقة التخزين المناسبة',
+        text: 'راجع تعليمات التخزين على العبوة.',
+        icon: FiArchive,
+      },
+      {
+        label: 'مدة الصلاحية',
+        text: 'راجع التاريخ المطبوع على العبوة.',
+        icon: FiClock,
+      },
+      {
+        label: 'إرشادات بعد فتح العبوة',
+        text: 'اتبع تعليمات الحفظ على العبوة.',
+        icon: FiUnlock,
+      },
+    ],
   },
-  reviews: [
-    {
-      id: 'r1',
-      rating: 5,
-      author: 'سمر الخوجي',
-      text: 'المكدوس ودبس الفليحة طعمهم مثل شغل البيت تماماً، والتغليف وصل بحالة ممتازة.',
-    },
-    {
-      id: 'r2',
-      rating: 5,
-      author: 'طارق الدباغ',
-      text: 'الزيتون المكبوس والمخللات مقرمشة وطازجة، والزعتر البلدي ريحته بتعبّي المطبخ، تسلم إيديها.',
-    },
-    {
-      id: 'r3',
-      rating: 5,
-      author: 'ريم الشعيبي',
-      text: 'كل صنف أطيب من التاني، والبوكس رجّعني لأيام الفطور الشامي مع العيلة.',
-    },
-  ],
-  related: [
-    {
-      id: 'sobah-al-daya',
-      name: 'صندوق صباح الضيعة',
-      price: 42,
-      currency: '$',
-      image: null,
-      itemsCount: 4,
-      grandmotherName: 'أم العبد',
-      description: 'فطور شامي بلدي من الزعتر والزيتون والقلية البيتية.',
-    },
-    {
-      id: 'sufrat-umm-al-abd',
-      name: 'صندوق سفرة أم العبد',
-      price: 54,
-      currency: '$',
-      image: null,
-      itemsCount: 5,
-      grandmotherName: 'أم العبد',
-      description: 'أكلات بيتية رائعة من ورق العنب والكبة وسمك دبس الرمان الأصلي.',
-    },
-    {
-      id: 'mouneh-al-shita',
-      name: 'صندوق مونة الشتاء',
-      price: 50,
-      currency: '$',
-      image: null,
-      itemsCount: 6,
-      grandmotherName: 'أم العبد',
-      description: 'مربيات موسمية ودبس وتين مجفف وجوز بلدي لأمسيات الشتاء الدافئة.',
-    },
-  ],
+  {
+    id: 'olives',
+    name: 'الزيتون المكبوس',
+    image: 'olives.webp',
+    description: 'زيتون أخضر متبّل بالليمون والفليفلة.',
+    price: 12,
+  },
+  {
+    id: 'zaatar',
+    name: 'الزعتر البلدي',
+    image: 'zaatar.webp',
+    description: 'خلطة زعتر بري مع السمسم والسماق.',
+    price: 10,
+  },
+  {
+    id: 'pepper',
+    name: 'دبس الفليفلة',
+    image: 'pepper.webp',
+    description: 'فليفلة حمراء مطحونة بنكهة بيتية.',
+    price: 11,
+  },
+  {
+    id: 'pickles',
+    name: 'المخللات المشكلة',
+    image: 'pickles.webp',
+    description: 'خضار مشكلة من المونة البيتية.',
+    price: 9,
+  },
+]
+
+const imageFiles = import.meta.glob(
+  '/src/assets/product-details/*.{webp,png,jpg,jpeg}',
+  { eager: true, query: '?url', import: 'default' },
+)
+
+function productImage(product) {
+  return imageFiles[`/src/assets/product-details/${product.image}`]
+}
+
+function ProductPurchase({ product }) {
+  const sizes = product.sizes ?? [{ name: 'عبوة واحدة', price: product.price }]
+  const [sizeIndex, setSizeIndex] = useState(0)
+  const [quantity, setQuantity] = useState(1)
+  const [message, setMessage] = useState('')
+  const selectedSize = sizes[sizeIndex]
+
+  function changeQuantity(amount) {
+    setQuantity(current => Math.min(99, Math.max(1, current + amount)))
+    setMessage('')
+  }
+
+  return (
+    <section className="grid min-w-0 content-center gap-4 p-5 sm:gap-5 sm:p-6">
+      <div>
+        <h1 className="mb-1 text-[length:var(--font-h4)] leading-tight">
+          {product.name}
+        </h1>
+        <p className="text-sm font-bold text-(--color-primary) mt-3">
+          تحضير الجدة أم العبد
+        </p>
+        <p className="mt-3 text-[length:var(--font-body-small)] leading-relaxed">
+          {product.description}
+        </p>
+      </div>
+
+      <fieldset className="min-w-0">
+        <legend className="mb-2 text-sm font-bold">اختر الحجم</legend>
+
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+          {sizes.map((size, index) => (
+            <label key={size.name} className="min-w-0 cursor-pointer">
+              <input
+                type="radio"
+                name="product-size"
+                className="peer sr-only"
+                checked={sizeIndex === index}
+                onChange={() => {
+                  setSizeIndex(index)
+                  setMessage('')
+                }}
+              />
+              <span className="grid h-full gap-0.5 rounded-lg border border-(--color-border-soft) bg-(--color-surface-warm-2)/40 px-1.5 py-1.5 peer-checked:border-(--color-primary) peer-checked:bg-(--color-primary)/10 peer-focus-visible:outline-2 peer-focus-visible:outline-(--color-primary) sm:px-2">
+                <span className="flex items-center justify-between gap-1 text-xs sm:text-sm">
+                  <strong>{size.name}</strong>
+                  <bdi dir="ltr" className="font-bold">${size.price}</bdi>
+                </span>
+                {size.weight && (
+                  <span className="text-center text-xs text-(--color-text-secondary)">
+                    {size.weight}
+                  </span>
+                )}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div
+          className="flex h-10 shrink-0 items-center rounded-lg border border-(--color-border-soft)"
+          role="group"
+          aria-label="الكمية"
+        >
+          <button
+            type="button"
+            className="grid size-9 place-items-center disabled:opacity-40"
+            onClick={() => changeQuantity(-1)}
+            disabled={quantity === 1}
+            aria-label="إنقاص الكمية"
+          >
+            <FiMinus aria-hidden="true" />
+          </button>
+
+          <output className="min-w-5 text-center" aria-label="الكمية المختارة">
+            {quantity}
+          </output>
+
+          <button
+            type="button"
+            className="grid size-9 place-items-center disabled:opacity-40"
+            onClick={() => changeQuantity(1)}
+            disabled={quantity === 99}
+            aria-label="زيادة الكمية"
+          >
+            <FiPlus aria-hidden="true" />
+          </button>
+        </div>
+
+        <Button
+          className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-(--color-primary) px-3 text-sm text-white hover:bg-(--color-primary-dark)"
+          onClick={() =>
+            setMessage(`اختيارك: ${quantity} × ${selectedSize.name}. هذه معاينة للسلة.`)
+          }
+        >
+          <FiShoppingBag aria-hidden="true" />
+          أضف إلى السلة
+        </Button>
+      </div>
+
+      <p role="status" className="text-sm empty:hidden">{message}</p>
+    </section>
+  )
 }
 
 export default function ProductDetailsPage() {
   const { id } = useParams()
-  const { data, isLoading, isError, refetch } = useProductDetails(id)
+  const navigate = useNavigate()
+  const product = products.find(item => item.id === id)
 
-  // الإشعار مربوط بـ id البوكس، فيختفي لحاله عند الانتقال لبوكس ثاني (بدون setState داخل effect)
-  const [notice, setNotice] = useState({ id: null, text: '' })
-
-  // عند الانتقال من بوكس لآخر (من "اكتشفوا كمان") نرجع لأعلى الصفحة
-  useEffect(() => {
-    window.scrollTo({ top: 0 })
-  }, [id])
-
-  // TODO (API/السلة): اربطها بمنطق السلة عند توفره. لا نعرض رسالة نجاح وهمية.
-  const handleAddToCart = (product, quantity) => {
-    setNotice({
-      id,
-      text: `السلة غير مفعّلة بعد (بانتظار الربط): ${product.name} × ${quantity}`,
-    })
-  }
-
-  if (isProductDetailsApiReady && isLoading) {
+  if (!product) {
     return (
-      <p role="status" className="container section text-center text-[length:var(--font-label-2)]">
-        جارٍ التحميل...
-      </p>
+      <main className="container section grid justify-items-start gap-4" dir="rtl">
+        <h1 className="text-[length:var(--font-h2)]">تفاصيل المنتج</h1>
+        <p>تفاصيل هذا المنتج ستظهر بعد ربط بيانات المنتجات.</p>
+        <Button
+          to="/products/makdous"
+          className="rounded-lg bg-(--color-primary) px-4 py-2 text-white"
+        >
+          جرّب تفاصيل المكدوس
+        </Button>
+        <Link className="underline underline-offset-4" to="/products">
+          ارجع إلى المنتجات
+        </Link>
+      </main>
     )
   }
 
-  if (isProductDetailsApiReady && (isError || !data)) {
-    return (
-      <div className="container section text-center">
-        <p role="alert" className="text-[length:var(--font-label-2)]">
-          تعذّر تحميل بيانات البوكس.
-        </p>
-        <div className="mt-(--space-4) flex justify-center gap-(--space-4)">
-          <button type="button" onClick={() => refetch()} className="text-(--color-accent) hover:underline">
-            إعادة المحاولة
-          </button>
-          <Link to="/products" className="text-(--color-accent) hover:underline">
-           العودة إلى البوكسات
-          </Link>
-        </div>
-      </div>
-    )
-  }
+  const image = productImage(product)
+  const relatedProducts = products.filter(item => item.id !== product.id)
 
-  const product = isProductDetailsApiReady ? data : MOCK_PRODUCT
+  function openProduct(item) {
+    navigate(`/products/${item.id}`)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
 
   return (
-    <>
-      {/* key: يعيد ضبط عدّاد الكمية عند تغيّر البوكس */}
-      <ProductOverview key={product.id} product={product} onAddToCart={handleAddToCart} />
-
-      {notice.id === id && notice.text && (
-        <p
-          role="status"
-          className="container mt-(--space-4) text-center text-[length:var(--font-caption)] text-(--color-accent)"
+    <main dir="rtl" className="pt-6 sm:pt-8">
+      <div className="container">
+        <nav
+          className="mb-5 flex flex-wrap gap-2 text-sm sm:mb-6"
+          aria-label="مسار الصفحة"
         >
-          {notice.text}
-        </p>
-      )}
+          <Link className="underline underline-offset-4" to="/products">
+            المنتجات
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{product.name}</span>
+        </nav>
 
-      <ProductContents items={product.contents} />ٍ
-      <ProductStory story={product.story} />
-      <ProductReviews
-        rating={product.rating}
-        reviewsCount={product.reviewsCount}
-        reviews={product.reviews}
-      />
-      <RelatedProducts
-        title={
-          product.grandmotherName
-            ? `اكتشفوا كمان من صناديق ${product.grandmotherName}`
-            : 'اكتشفوا كمان من صناديقنا'
-        }
-        products={product.related}
-      />
-    </>
+        <div className="mx-auto mb-10 grid max-w-5xl overflow-hidden rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) sm:mb-12 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <div className="aspect-[4/3] bg-(--color-surface-warm-2) md:relative md:aspect-auto">
+            {image ? (
+              <img
+                src={image}
+                alt={product.name}
+                className="h-full w-full object-cover md:absolute md:inset-0"
+              />
+            ) : (
+              <div className="grid h-full place-items-center">
+                <p>صورة {product.name}</p>
+              </div>
+            )}
+          </div>
+
+          <ProductPurchase key={product.id} product={product} />
+        </div>
+
+        {product.ingredients && (
+          <section className="mb-8 sm:mb-10" aria-labelledby="product-ingredients">
+            <h2
+              id="product-ingredients"
+              className="mb-4 text-[length:var(--font-h4)] sm:mb-5"
+            >
+              شو بيحتوي؟
+            </h2>
+
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              {product.ingredients.map(({ name, description }) => (
+                <li
+                  key={name}
+                  className="grid justify-items-center gap-1 rounded-xl border border-(--color-border-soft) bg-(--color-surface) p-3 text-center"
+                >
+                  <span className="grid size-8 place-items-center rounded-full bg-(--color-primary)/10 text-(--color-primary)">
+                    <FiCheck aria-hidden="true" />
+                  </span>
+                  <strong>{name}</strong>
+                  <span className="text-xs">{description}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {product.preparation && (
+          <section className="mb-10 rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) p-5 sm:mb-12 sm:p-6">
+            <h2 className="mb-2 text-2xl">محضّر على أصوله</h2>
+            <p>{product.preparation}</p>
+
+            <dl className="mt-5 grid gap-3 border-t border-(--color-border-soft) pt-4 sm:grid-cols-3">
+              {product.notes.map(({ label, text, icon: Icon }) => (
+                <div
+                  key={label}
+                  className="rounded-lg bg-(--color-surface-warm-2)/50 p-3"
+                >
+                  <dt className="flex items-center gap-2 text-sm font-bold">
+                    <Icon
+                      className="size-4 shrink-0 text-(--color-primary)"
+                      aria-hidden="true"
+                    />
+                    {label}
+                  </dt>
+                  <dd className="mt-1 text-sm leading-relaxed">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+      </div>
+
+      <section
+        className="container pb-(--section-spacing)"
+        aria-labelledby="related-products"
+      >
+        <SectionHeading id="related-products" title="نكهات تانية من أم العبد" />
+
+        <ul className="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-4">
+          {relatedProducts.map(item => (
+            <li key={item.id}>
+              <GrandmotherItemCard
+                item={{ ...item, image: productImage(item) }}
+                actionLabel="اكتشف المنتج"
+                onAction={openProduct}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
   )
 }
