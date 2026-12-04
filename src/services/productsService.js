@@ -27,3 +27,25 @@ export async function getProductDetails(id) {
   const { data } = await axiosInstance.get(getProductDetailsUrl(id))
   return mapProductDetails(data)
 }
+
+const itemApiBase = (
+  import.meta.env.VITE_API_BASE_URL?.trim() ||
+  'https://mouneh-backend-production.up.railway.app'
+).replace(/\/+$/, '')
+
+const itemsUrl = itemApiBase.endsWith('/api')
+  ? `${itemApiBase}/items`
+  : `${itemApiBase}/api/items`
+
+export async function getItemDetails(id, { signal } = {}) {
+  const { data } = await axiosInstance.get(
+    `${itemsUrl}/${encodeURIComponent(id)}`,
+    { signal },
+  )
+
+  return {
+    ...data,
+    image: data.image ? new URL(data.image, itemsUrl).href : null,
+    stockQuantity: data.stockQuantity == null ? null : Number(data.stockQuantity),
+  }
+}

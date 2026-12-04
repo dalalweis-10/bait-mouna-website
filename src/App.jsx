@@ -1,3 +1,4 @@
+import ItemDetailsPage from './pages/products/ItemDetailsPage'
 import { Route, Routes } from 'react-router-dom'
 import MainLayout from './components/MainLayout'
 import LoginPage from './pages/auth/LoginPage'
@@ -30,6 +31,7 @@ function App() {
         <Route path="grandmothers/:id" element={<GrandmotherDetailsPage />} />
         <Route path="products" element={<ProductsPage />} />
         <Route path="products/:id" element={<ProductDetailsPage />} />
+        <Route path="items/:id" element={<ItemDetailsPage />} />
         <Route path="custom-box" element={<CustomBoxPage />} />
         <Route path="subscriptions/*" element={<SubscriptionRoutes />} />
         <Route path="occasions" element={<OccasionsGiftsPage />} />
