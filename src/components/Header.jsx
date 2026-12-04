@@ -1,15 +1,11 @@
+import { NAV_LINKS } from './navigationLinks'
+import { FiUser } from 'react-icons/fi'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { FiBox, FiMenu, FiX } from 'react-icons/fi'
 
 // TODO: بعض هذه المسارات ليس لها Route في App.jsx بعد
-const NAV_LINKS = [
-  { id: 'grandmothers', label: 'الجدات', to: '/grandmothers' },
-  { id: 'boxes', label: 'الصناديق', to: '/products' },
-  { id: 'subscriptions', label: 'الاشتراكات', to: '/subscriptions' },
-  { id: 'occasions', label: 'المناسبات والهدايا', to: '/occasions' },
-  { id: 'international', label: 'طلبات الشحن الدولي', to: '/international-orders' },
-]
+
 
 const LOGIN_PATH = '/login'
 const ORDERS_PATH = '/cart'
@@ -58,6 +54,10 @@ export default function Header() {
             <FiBox size={20} />
           </Link>
 
+          <Link to="/profile" aria-label="الملف الشخصي" title="الملف الشخصي"
+            className="grid size-9 shrink-0 place-items-center rounded-full text-(--color-icon-primary) hover:bg-white/40">
+            <FiUser aria-hidden="true" size={19} />
+          </Link>
           <Link
             to={LOGIN_PATH}
             className="interactive-button whitespace-nowrap rounded-full bg-(--color-primary) px-5 py-2 text-[length:var(--font-caption)] text-(--color-on-primary) hover:bg-(--color-primary-dark)"

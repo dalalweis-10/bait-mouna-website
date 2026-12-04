@@ -1,3 +1,4 @@
+import ProfilePage from './pages/profile/ProfilePage'
 import { Route, Routes } from 'react-router-dom'
 import MainLayout from './components/MainLayout'
 import HomePage from './pages/home/HomePage'
@@ -14,6 +15,7 @@ function App() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
+        <Route path="profile" element={<ProfilePage />} />
         <Route index element={<HomePage />} />
         <Route path="grandmothers" element={<GrandmothersPages />} />
         <Route path="login" element={<LoginPage />} />

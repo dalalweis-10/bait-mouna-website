@@ -1,159 +1,112 @@
-import { useMemo, useState } from 'react'
-import useProducts from '../../hooks/useProducts'
-import { isProductsApiReady } from '../../services/productsService'
-import ProductsHero from './components/ProductsHero/ProductsHero'
-import ProductsToolbar from './components/ProductsToolbar/ProductsToolbar'
-import ProductsGrid from './components/ProductsGrid/ProductsGrid'
-import CustomBoxBanner from './components/CustomBoxBanner/CustomBoxBanner'
+import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { FiCalendar, FiUser } from 'react-icons/fi'
+import Button from '../../components/common/Button'
+import ProfileBanner from './components/ProfileBanner'
 
-import heroBackground from '../../assets/HeroBox.webp'
-import bannerBackground from '../../assets/Box.webp'
-import heroPhoto from '../../assets/HeroPhoto.webp'
+const demoProfile = {
+  fullName: 'ليلى الحمصي',
+  email: 'layla@example.com',
+  phone: '+963944123456',
+}
+const inputClass = 'mt-2 block min-h-12 w-full rounded-xl border border-(--color-border-soft) bg-(--color-input-bg) px-4 py-2 font-normal outline-none read-only:bg-(--color-surface-warm-2) focus:ring-2 focus:ring-(--color-primary)'
+const navClass = 'flex min-h-11 items-center gap-3 rounded-xl px-4 py-2 font-semibold'
 
-// TODO (API): التصنيفات والبيانات هنا مؤقتة من التصميم (النصوص من لقطة صغيرة فراجعها)
-const DEFAULT_CATEGORIES = [
-  { id: 'all', label: 'الكل' },
-  { id: 'winter', label: 'أكلات الشتاء' },
-  { id: 'summer', label: 'أكلات الصيف' },
-  { id: 'home', label: 'الأكلات البيتية' },
-  { id: 'international', label: 'منتج للشحن الدولي' },
-]
+export default function ProfilePage() {
+  const [profile, setProfile] = useState(demoProfile)
+  const [draft, setDraft] = useState(demoProfile)
+  const [editing, setEditing] = useState(false)
+  const [avatar, setAvatar] = useState('')
+  const [avatarError, setAvatarError] = useState('')
+  const nameInput = useRef(null)
 
-// TODO (أنت، اختياري): صور المنتجات. image: null يعرض مربع بيج بدل الصورة.
-const MOCK_PRODUCTS = [
-  {
-    id: 'khairat-al-daya',
-    name: 'صندوق خيرات الضيعة',
-    price: 42,
-    currency: '$',
-    image: null,
-    available: true,
-    categories: ['home'],
-    description: 'تشكيلة متكاملة من المخللات والمربيات والزيتون، محضّرة بنكهة الضيعة.',
-  },
-  {
-    id: 'sufrat-sitti',
-    name: 'صندوق سفرة ستي',
-    price: 48,
-    currency: '$',
-    image: null,
-    available: true,
-    categories: ['home', 'winter'],
-    description: 'تشكيلة من الأكلات البيتية الأصيلة، ورق عنب مطبوخ بالزيت، وفطائر بيتية.',
-  },
-  {
-    id: 'lammet-al-ahbab',
-    name: 'صندوق لمّة الأحباب',
-    price: 56,
-    currency: '$',
-    image: null,
-    available: true,
-    categories: ['summer', 'international'],
-    description: 'تشكيلة ضيافة فاخرة تجمع الحلويات والمكسرات والفواكه المجففة.',
-  },
-  {
-    id: 'mouneh-al-mawsem',
-    name: 'صندوق مؤونة الموسم',
-    price: 52,
-    currency: '$',
-    image: null,
-    available: true,
-    categories: ['winter', 'international'],
-    description: 'أصناف محضّرة بعناية من المونة البلدية المعمّرة للموسم: دبس رمان، زعتر، ومربيات.',
-  },
-  {
-    id: 'al-tabikhat',
-    name: 'صندوق الطبيات',
-    price: 45,
-    currency: '$',
-    image: null,
-    available: true,
-    categories: ['home'],
-    description: 'تشكيلة من الأكلات البيتية الجاهزة، محضّرة بحب لتصل طازجة إلى مائدتك.',
-  },
-  {
-    id: 'hadiyya-min-al-bayt',
-    name: 'صندوق هدية من البيت',
-    price: 60,
-    currency: '$',
-    image: null,
-    available: true,
-    categories: ['summer', 'international'],
-    description: 'مجموعة محضّرة بعناية من المربيات والعسل والمعمول، بتغليف أنيق يناسب الإهداء.',
-  },
-]
-
-export default function ProductsPage() {
-  const { data, isLoading, isError, refetch } = useProducts()
-  const products = isProductsApiReady ? (data ?? []) : MOCK_PRODUCTS
-
-  const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('all')
-  const [favorites, setFavorites] = useState(() => new Set())
-  const [notice, setNotice] = useState('')
-
-  const visibleProducts = useMemo(() => {
-    const query = search.trim()
-    return products.filter(
-      (p) =>
-        (!query || p.name.includes(query) || p.description?.includes(query)) &&
-        (category === 'all' || p.categories?.includes(category)),
-    )
-  }, [products, search, category])
-
-  const handleClearFilters = () => {
-    setSearch('')
-    setCategory('all')
+  function startEditing() {
+    if (!editing) {
+      setDraft(profile)
+      setEditing(true)
+    }
+    requestAnimationFrame(() => nameInput.current?.focus())
   }
 
-  // محلي فقط حالياً. TODO (API): أرسل الإضافة/الإزالة للمفضلة للسيرفر
-  const handleToggleFavorite = (product) => {
-    setFavorites((prev) => {
-      const next = new Set(prev)
-      if (next.has(product.id)) next.delete(product.id)
-      else next.add(product.id)
-      return next
-    })
+  function previewAvatar(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+      setAvatarError('اختر صورة JPG أو PNG أو WebP بحجم ٢ ميغابايت أو أقل.')
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = () => {
+      setAvatar(String(reader.result))
+      setAvatarError('')
+    }
+    reader.onerror = () => setAvatarError('تعذّرت معاينة الصورة. جرّب صورة ثانية.')
+    reader.readAsDataURL(file)
   }
 
-  // TODO (API/السلة): اربطها بمنطق السلة عند توفره. لا نعرض رسالة نجاح وهمية.
-  const handleAddToCart = (product) => {
-    setNotice(`السلة غير مفعّلة بعد (بانتظار الربط): ${product.name}`)
+  function save(event) {
+    event.preventDefault()
+    if (!editing || !draft.fullName.trim()) return
+    setProfile({ ...draft, fullName: draft.fullName.trim(), phone: draft.phone.trim() })
+    setEditing(false)
   }
+
+  const values = editing ? draft : profile
 
   return (
-    <>
-      <ProductsHero image={heroPhoto} background={heroBackground} />
+    <main dir="rtl">
+      <ProfileBanner profile={profile} avatar={avatar} onAvatar={previewAvatar} onEdit={startEditing} />
+      {avatarError && <p role="alert" className="container pt-4 text-red-800">{avatarError}</p>}
 
-      <ProductsToolbar
-        search={search}
-        onSearchChange={setSearch}
-        categories={DEFAULT_CATEGORIES}
-        activeCategory={category}
-        onCategoryChange={setCategory}
-      />
+      <div className="container grid max-w-5xl items-start gap-4 py-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-6 md:py-9">
+        <nav aria-label="أقسام الحساب" className="grid gap-2 rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) p-2 shadow-sm sm:grid-cols-2 md:grid-cols-1 md:p-3">
+          <span aria-current="page" className={navClass + ' bg-(--color-primary) text-white'}>
+            <FiUser aria-hidden="true" /> معلوماتي الشخصية
+          </span>
+          <Link to="/subscriptions/mine" className={navClass + ' bg-(--color-surface-warm-2) text-(--color-primary-dark) transition-colors hover:bg-(--color-secondary)/45'}>
+            <FiCalendar aria-hidden="true" /> اشتراكاتي
+          </Link>
+        </nav>
 
-      {notice && (
-        <p
-          role="status"
-          className="container mt-(--space-4) text-center text-[length:var(--font-caption)] text-(--color-accent)"
-        >
-          {notice}
-        </p>
-      )}
+        <section aria-labelledby="profile-information" className="rounded-(--radius-xl) border border-(--color-border-soft) bg-(--color-surface) p-4 shadow-sm sm:p-7">
+          <header className="mb-5 border-b border-(--color-border-soft) pb-3">
+            <h2 id="profile-information" className="text-xl font-bold text-(--color-primary-dark) sm:text-2xl">معلوماتي الشخصية</h2>
+          </header>
 
-      <ProductsGrid
-        products={visibleProducts}
-        favorites={favorites}
-        isLoading={isProductsApiReady && isLoading}
-        isError={isProductsApiReady && isError}
-        onRetry={refetch}
-        onClearFilters={handleClearFilters}
-        onToggleFavorite={handleToggleFavorite}
-        onAddToCart={handleAddToCart}
-      />
+          <form onSubmit={save} className="grid gap-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block font-semibold sm:col-span-2">
+                الاسم الكامل
+                <input ref={nameInput} value={values.fullName} readOnly={!editing}
+                  className={inputClass} autoComplete="name" required maxLength={100} pattern=".*[^ ].*"
+                  onChange={(event) => setDraft({ ...draft, fullName: event.target.value })} />
+              </label>
+              <label className="block min-w-0 font-semibold">
+                البريد الإلكتروني
+                <input type="email" dir="ltr" value={profile.email} readOnly className={inputClass + ' text-right'} />
+              </label>
+              <label className="block min-w-0 font-semibold">
+                رقم الهاتف
+                <input type="tel" dir="ltr" value={values.phone} readOnly={!editing}
+                  className={inputClass + ' text-right'} autoComplete="tel" pattern="[+]?[0-9]{7,15}"
+                  title="٧ إلى ١٥ رقمًا، ويمكن أن يبدأ بـ +"
+                  onChange={(event) => setDraft({ ...draft, phone: event.target.value })} />
+              </label>
+            </div>
 
-      <CustomBoxBanner background={bannerBackground} />
-    </>
+            {editing && (
+              <div className="flex flex-wrap justify-end gap-3 border-t border-(--color-border-soft) pt-4">
+                <Button onClick={() => setEditing(false)} variant="outline"
+                  className="min-h-11 rounded-xl border border-(--color-border-soft) px-4 py-2 hover:bg-(--color-surface-warm-2)">إلغاء</Button>
+                <Button type="submit"
+                  className="min-h-11 rounded-xl bg-(--color-primary) px-5 py-2 font-semibold text-white hover:bg-(--color-primary-dark)">احفظ التعديلات</Button>
+              </div>
+            )}
+          </form>
+        </section>
+      </div>
+    </main>
   )
 }
