@@ -1,108 +1,66 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { FiChevronLeft, FiEdit2 } from 'react-icons/fi'
+import { Link } from 'react-router-dom'
+import { FiChevronLeft, FiEdit2, FiPackage } from 'react-icons/fi'
 
-// TODO (أنت): ضع مسارات صور البوكسات الصحيحة
-import oliveBoxImage from '../../../../assets/Background+HorizontalBorder (1).png'
-import breakfastBoxImage from '../../../../assets/Background+HorizontalBorder (2).png'
-import picklesBoxImage from '../../../../assets/Background+HorizontalBorder.png'
+const priceFormatter = new Intl.NumberFormat('ar-SY', { numberingSystem: 'latn', maximumFractionDigits: 2 })
 
-const DEFAULT_PRODUCTS = [
-  {
-    id: 'olive-box',
-    name: 'صندوق مونة الزيتون',
-    grandmaName: 'أم خليل',
-    description:
-      'تشكيلة موسم القطاف تضم مرطبانات زيتون أخضر وأسود وزيتون مكبوس بالليمون، مع قنينة زيت زيتون بكر معصور على البارد.',
-    price: 38,
-    image: oliveBoxImage,
-  },
-  {
-    id: 'breakfast-box',
-    name: 'صندوق الفطور الشامي',
-    grandmaName: 'أم فؤاد',
-    description:
-      'فطور الصباح الدافي على سفرة العائلة: لبنة مكعزلة بزيت الزيتون، زيتون أخضر مرصوص، زعتر بلدي بالسمسم، ومربى تين بيتي.',
-    price: 36,
-    image: breakfastBoxImage,
-  },
-  {
-    id: 'pickles-box',
-    name: 'صندوق المخللات البيتية',
-    grandmaName: 'أم نادر',
-    description:
-      'مقرمشات العائلة الشامية من خيار مكبوس بالثوم، لفت وردي مصبوغ بالشمندر، وقليلة حارة ومخللات مشكلة بدون مواد حافظة.',
-    price: 29,
-    image: picklesBoxImage,
-  },
-]
+function BoxCard({ box }) {
+  return (
+    <article className="interactive-card flex h-full flex-col overflow-hidden rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) shadow-(--shadow-card)">
+      {box.image ? (
+        <img src={box.image} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+      ) : (
+        <div className="grid aspect-[4/3] place-items-center bg-(--color-surface-warm-2)" aria-hidden="true">
+          <FiPackage size={32} />
+        </div>
+      )}
 
-export default function ProductsSection({ products = DEFAULT_PRODUCTS, onOrder }) {
-  const navigate = useNavigate()
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        {box.grandmaName && (
+          <p className="flex items-center gap-2 text-sm text-(--color-text-secondary)">
+            <FiEdit2 size={14} aria-hidden="true" />
+            من إعداد {box.grandmaName}
+          </p>
+        )}
+        <h3 className="text-xl">{box.name}</h3>
+        <p className="text-sm leading-loose">{box.description}</p>
 
-  // TODO: عند وجود صفحة تفاصيل المنتج / منطق السلة مرّر onOrder من HomePage
-  const handleOrder = (product) => {
-    if (onOrder) onOrder(product)
-    else navigate(`/products/${product.id}`)
-  }
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
+          <Link
+            to="/checkout"
+            state={{ orderDraft: { items: [{ id: box.id, boxId: box.id, name: box.name, quantity: 1, unit: 'صندوق' }] } }}
+            className="interactive-button rounded-full bg-(--color-primary) px-(--space-4) py-(--space-2) text-[length:var(--font-caption)] text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark)"
+          >
+            اطلب الصندوق
+          </Link>
+          {box.price != null && (
+            <div className="text-end">
+              <span className="block text-base font-semibold text-(--color-text-secondary)">السعر</span>
+              <bdi dir="ltr" className="text-lg font-bold text-(--color-primary)">{priceFormatter.format(Number(box.price))} SYP</bdi>
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}
 
+export default function ProductsSection({ products }) {
   if (!products.length) return null
 
   return (
     <section className="container section">
-      <div className="rounded-(--radius-xl)  bg-(--color-surface-warm) p-(--space-4) shadow-(--shadow-card) md:p-(--space-6)">
-        <header className="mb-(--space-6) flex flex-wrap items-center justify-between gap-(--space-3) border-b border-(--color-border-soft) pb-(--space-4)">
-          <h2 className="text-[length:var(--font-h4)] leading-[1.4]">
-            الصناديق الأكثر طلباً من مطبخ الجدات
-          </h2>
-          <Link
-            to="/products"
-            className="flex items-center gap-(--space-1) text-[length:var(--font-label-2)] text-(--color-accent) hover:underline"
-          >
-            تصفّح جميع المأكولات والمونة
-            <FiChevronLeft size={18} />
+      <div className="rounded-(--radius-xl) bg-(--color-surface-warm) p-4 shadow-(--shadow-card) md:p-6">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-(--color-border-soft) pb-4">
+          <h2 className="text-[length:var(--font-h4)]">الصناديق الأكثر طلبًا من مطبخ الجدات</h2>
+          <Link to="/products" className="inline-flex items-center gap-1 text-(--color-accent) hover:underline">
+            جميع الصناديق
+            <FiChevronLeft size={18} aria-hidden="true" />
           </Link>
         </header>
 
-        <ul className="grid grid-cols-1 gap-(--space-6) md:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
-            <li key={product.id}>
-              <article className="interactive-card flex h-full flex-col overflow-hidden rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface-warm)">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="aspect-[4/3] w-full object-cover"
-                />
-                <div className="flex flex-1 flex-col gap-(--space-3) p-(--space-4)">
-                  <p className="flex items-center gap-(--space-2) text-[length:var(--font-caption)] text-(--color-text-secondary)">
-                    <FiEdit2 size={14} />
-                    وصفة الجدة {product.grandmaName}
-                  </p>
-                  <h3 className="text-[length:var(--font-label-1)] leading-[1.4]">
-                    {product.name}
-                  </h3>
-                  <p className="flex-1 text-[length:var(--font-caption)] leading-[1.9]">
-                    {product.description}
-                  </p>
-                  <div className="mt-(--space-2) flex items-end justify-between gap-(--space-3)">
-                    <button
-                      type="button"
-                      onClick={() => handleOrder(product)}
-                      className="interactive-button rounded-(--radius-md) bg-(--color-primary) px-(--space-5) py-(--space-2) text-[length:var(--font-label-2)] text-(--color-on-primary) hover:bg-(--color-primary-dark)"
-                    >
-                  اطلب الصندوق
-                    </button>
-                    <div className="text-end">
-                      <span className="block text-[length:var(--font-caption)] text-(--color-text-secondary)">
-                    سعر الصندوق
-                      </span>
-                      <span className="text-[length:var(--font-label-1)] font-bold text-(--color-accent)">
-                        {product.price} $
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            </li>
+        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {products.map((box) => (
+            <li key={box.id} className="w-full max-w-[18rem]"><BoxCard box={box} /></li>
           ))}
         </ul>
       </div>

@@ -1,25 +1,14 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { FiPause, FiPlay } from 'react-icons/fi'
-
-// TODO (أنت): ضع مسار صورة الجدة عائشة الصحيح هنا
-import defaultGrandmaImage from '../../../../assets/photo_2026-11-27_17-34-12 1.png'
-
-const DEFAULT_GRANDMOTHER = {
-  id: 'aisha',
-  name: 'الجدة عائشة',
-  bio: 'من 35 سنة بتحضّر أطيب أنواع المونة والأكلات البيتية بوصفات أصيلة ورثتها عن أمها وجدتها، وكل طبخة بتحضّرها إلها حكاية وطعم بيذكّرنا بلمة العيلة',
-  image: defaultGrandmaImage,
-  audioSrc: '', // TODO (API لاحقاً): رابط الصوت
-  durationLabel: '0:42',
-}
+import { FiArrowLeft, FiPause, FiPlay } from 'react-icons/fi'
 
 const formatTime = (seconds) => {
   const s = Math.max(0, Math.floor(seconds))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-export default function FeaturedGrandma({ grandmother = DEFAULT_GRANDMOTHER }) {
-  const { name, bio, image, audioSrc, durationLabel } = grandmother
+export default function FeaturedGrandma({ grandmother }) {
+  const { id, name, bio, image, audioSrc } = grandmother
   const audioRef = useRef(null)
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState(0)
@@ -61,11 +50,9 @@ export default function FeaturedGrandma({ grandmother = DEFAULT_GRANDMOTHER }) {
         </h2>
 
         <article className="flex flex-col gap-(--space-6) rounded-(--radius-xl) bg-(--color-surface) p-(--space-3) shadow-(--shadow-card) md:flex-row md:items-center md:gap-(--space-10) md:p-(--space-4)">
-          <img
-            src={image}
-            alt={name}
-            className="aspect-square w-full rounded-(--radius-lg) object-cover md:w-[300px] md:shrink-0 lg:w-[340px]"
-          />
+          {image && (
+            <img src={image} alt={name} className="aspect-square w-full rounded-(--radius-lg) object-cover md:w-[300px] md:shrink-0 lg:w-[340px]" />
+          )}
 
           <div className="flex-1 md:pe-(--space-6)">
             <h3 className="text-[length:var(--font-h4)] leading-[1.4]">{name}</h3>
@@ -74,7 +61,11 @@ export default function FeaturedGrandma({ grandmother = DEFAULT_GRANDMOTHER }) {
               {bio}
             </p>
 
-            <button
+            <Link to={'/grandmothers/' + id} className="mt-5 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-(--color-primary) px-4 py-2 text-sm font-semibold text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)">
+              عرض صفحة الجدة
+              <FiArrowLeft size={16} aria-hidden="true" />
+            </Link>
+            {hasAudio && <button
               type="button"
               onClick={togglePlay}
               disabled={!hasAudio}
@@ -87,9 +78,9 @@ export default function FeaturedGrandma({ grandmother = DEFAULT_GRANDMOTHER }) {
                 اسمع حكاية الجدة
               </span>
               <span className="rounded-full bg-white/25 px-(--space-3) text-[length:var(--font-caption)]">
-                {playing ? formatTime(time) : durationLabel}
+                {formatTime(time)}
               </span>
-            </button>
+            </button>}
 
             {hasAudio && <audio ref={audioRef} src={audioSrc} preload="none" />}
           </div>
