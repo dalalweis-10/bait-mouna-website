@@ -3,6 +3,7 @@ import SubscriptionsPage from './SubscriptionsPage'
 import SubscriptionMealsPage from './SubscriptionMealsPage'
 import SubscriptionCheckoutPage from './SubscriptionCheckoutPage'
 import MySubscriptionsPage from './MySubscriptionsPage'
+import AccountSubscriptionPage from './AccountSubscriptionPage'
 import SubscriptionDetailsPage from './SubscriptionDetailsPage'
 import SubscriptionEditPage from './SubscriptionEditPage'
 import useSubscriptionDemo from './useSubscriptionDemo'
@@ -22,6 +23,7 @@ function PlanRoute({ demo, step }) {
 
 function SavedRoute({ demo, step }) {
   const { id, date } = useParams()
+  if (!step && /^[1-9][0-9]*$/.test(id)) return <AccountSubscriptionPage />
   const record = demo.state.records.find((entry) => entry.id === id)
   if (!record) return <Navigate to="/subscriptions/mine" replace />
   if (step === 'edit') {
@@ -51,7 +53,7 @@ export default function SubscriptionRoutes() {
         <Route path=":planId/meals" element={<PlanRoute demo={demo} step="meals" />} />
         <Route path=":planId/cart" element={<PlanRoute demo={demo} step="cart" />} />
         <Route path=":planId/payment" element={<PlanRoute demo={demo} step="payment" />} />
-        <Route path="mine" element={<MySubscriptionsPage records={demo.state.records} />} />
+        <Route path="mine" element={<MySubscriptionsPage />} />
         <Route path="mine/:id" element={<SavedRoute demo={demo} />} />
         <Route path="mine/:id/confirmation" element={<SavedRoute demo={demo} step="confirmation" />} />
         <Route path="mine/:id/edit/:date" element={<SavedRoute demo={demo} step="edit" />} />
