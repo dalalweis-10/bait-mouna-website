@@ -26,11 +26,10 @@ function BoxCard({ box }) {
 
         <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
           <Link
-            to="/checkout"
-            state={{ orderDraft: { items: [{ id: box.id, boxId: box.id, name: box.name, quantity: 1, unit: 'صندوق' }] } }}
+            to={`/products/${box.id}`}
             className="interactive-button rounded-full bg-(--color-primary) px-(--space-4) py-(--space-2) text-[length:var(--font-caption)] text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark)"
           >
-            اطلب الصندوق
+            اكتشف البوكس
           </Link>
           {box.price != null && (
             <div className="text-end">
