@@ -1,11 +1,32 @@
 import useProducts from '../../hooks/useProducts'
 import ProductOverview from './components/ProductReviews/ProductReviews'
 import ProductContents from './components/ProductContents/ProductContents'
-import ProductStory from './components/ProductStory/ProductStory'
-import ProductReviews from './components/ProductOverview/ProductOverview'
 import RelatedProducts from './components/RelatedProducts/RelatedProducts'
 import { Link, useParams } from 'react-router-dom'
 import useProductDetails from '../../hooks/useProductDetails'
+
+const MAX_OTHER_BOXES = 3
+
+const getBoxItems = (box) => (Array.isArray(box?.boxItems) ? box.boxItems : [])
+
+// معرّف الجدّة: من الصندوق إذا موجود، وإلا من أصنافه بشرط أن تكون كلها لنفس الجدّة
+const getBoxGrandMotherId = (box) => {
+  const direct = box?.grandMotherId ?? box?.grandmotherId
+  if (direct != null) return direct
+
+  const ids = getBoxItems(box).map(
+    (boxItem) => boxItem.item?.grandMotherId ?? boxItem.grandMotherId,
+  )
+  if (ids.length === 0 || ids.some((value) => value == null)) return null
+  return ids.every((value) => value === ids[0]) ? ids[0] : null
+}
+
+const getBoxGrandMotherName = (box) => {
+  const direct = box?.grandMotherName ?? box?.grandmotherName
+  if (direct) return direct
+  const first = getBoxItems(box)[0]
+  return first?.item?.grandMotherName ?? first?.grandMotherName ?? ''
+}
 
 export default function BoxDetailsPage() {
   const { id } = useParams()
@@ -32,41 +53,48 @@ export default function BoxDetailsPage() {
 
   const product = {
     ...box,
-    contents: (box.boxItems ?? []).map(item => ({
-      ...item,
-      quantityLabel: item.quantity == null ? '' : String(item.quantity),
-      to: `/items/${item.id}`,
+    contents: getBoxItems(box).map((boxItem) => ({
+      ...boxItem,
+      quantityLabel: boxItem.quantity == null ? '' : String(boxItem.quantity),
     })),
-    story: typeof box.story === 'string' ? { text: box.story } : box.story,
-    reviews: Array.isArray(box.reviews) ? box.reviews : [],
   }
+
+  const grandMotherId = getBoxGrandMotherId(box)
 
   return (
     <>
       <ProductOverview key={product.id} product={product} />
       <ProductContents items={product.contents} />
-      <ProductStory story={product.story} />
-      <ProductReviews
-        rating={product.rating}
-        reviewsCount={product.reviewsCount}
-        reviews={product.reviews}
-      />
-      {product.grandmotherId != null && (
+      {grandMotherId != null && (
         <OtherBoxes
           currentBoxId={product.id}
-          grandmotherId={product.grandmotherId}
-          grandmotherName={product.grandmotherName}
+          grandMotherId={grandMotherId}
+          grandMotherName={getBoxGrandMotherName(box)}
         />
       )}
     </>
   )
 }
 
-function OtherBoxes({ currentBoxId, grandmotherId, grandmotherName }) {
-  const { data: boxes = [] } = useProducts({ grandMotherId: grandmotherId })
-  const related = boxes
-    .filter(box => String(box.id) !== String(currentBoxId) && box.available)
-    .slice(0, 3)
+function OtherBoxes({ currentBoxId, grandMotherId, grandMotherName }) {
+  const { data: boxes } = useProducts({ grandMotherId })
 
-  return <RelatedProducts title={grandmotherName ? `اكتشفوا كمان من بوكسات ${grandmotherName}` : 'اكتشفوا كمان من بوكسات الجدّة'} products={related} />
+  const related = (Array.isArray(boxes) ? boxes : [])
+    .filter(
+      (box) =>
+        String(box.id) !== String(currentBoxId) &&
+        (box.available ?? box.isAvailable) !== false,
+    )
+    .slice(0, MAX_OTHER_BOXES)
+
+  return (
+    <RelatedProducts
+      title={
+        grandMotherName
+          ? `اكتشفوا كمان من بوكسات ${grandMotherName}`
+          : 'اكتشفوا كمان من بوكسات الجدّة'
+      }
+      products={related}
+    />
+  )
 }

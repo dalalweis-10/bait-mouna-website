@@ -1,5 +1,5 @@
 import { FaStar } from 'react-icons/fa'
-import SectionHeading from '../sectionHeading/SectionHeading'
+import SectionHeading from '../SectionHeading/SectionHeading'
 
 export default function GrandmotherReviews({ title = 'شو قالوا عن اكلات ام العبد؟', reviews = [] }) {
   if (!reviews.length) return null

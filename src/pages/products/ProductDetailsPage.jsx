@@ -12,7 +12,7 @@ import {
 } from 'react-icons/fi'
 import Button from '../../components/common/Button'
 import GrandmotherItemCard from '../grandmothers/components/GrandmotherItemCard/GrandmotherItemCard'
-import SectionHeading from '../grandmothers/components/sectionHeading/SectionHeading'
+import SectionHeading from '../grandmothers/components/SectionHeading/SectionHeading'
 
 const products = [
   {

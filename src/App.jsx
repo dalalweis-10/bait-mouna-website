@@ -1,4 +1,3 @@
-import ItemDetailsPage from './pages/products/ItemDetailsPage'
 import { Route, Routes } from 'react-router-dom'
 import MainLayout from './components/MainLayout'
 import LoginPage from './pages/auth/LoginPage'
@@ -13,7 +12,7 @@ import InternationalOrdersPage from './pages/international-orders/InternationalO
 import CateringPage from './pages/occasions-gifts/CateringPage'
 import GiftsPage from './pages/occasions-gifts/GiftsPage'
 import OccasionsGiftsPage from './pages/occasions-gifts/OccasionsGiftsPage'
-import ProductDetailsPage from './pages/products/ProductDetailsPage'
+import BoxDetailsPage from './pages/products/BoxDetailsPage'
 import ProductsPage from './pages/products/ProductsPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import SubscriptionRoutes from './pages/subscriptions/SubscriptionRoutes'
@@ -30,8 +29,7 @@ function App() {
         <Route path="grandmothers" element={<GrandmothersPages />} />
         <Route path="grandmothers/:id" element={<GrandmotherDetailsPage />} />
         <Route path="products" element={<ProductsPage />} />
-        <Route path="products/:id" element={<ProductDetailsPage />} />
-        <Route path="items/:id" element={<ItemDetailsPage />} />
+        <Route path="products/:id" element={<BoxDetailsPage />} />
         <Route path="custom-box" element={<CustomBoxPage />} />
         <Route path="subscriptions/*" element={<SubscriptionRoutes />} />
         <Route path="occasions" element={<OccasionsGiftsPage />} />

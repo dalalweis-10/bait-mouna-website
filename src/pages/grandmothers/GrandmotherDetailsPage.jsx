@@ -1,11 +1,10 @@
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import GrandmotherBoxes from './components/GrandmotherBoxes/GrandmotherBoxes'
+import { Link, useParams } from 'react-router-dom'
 import useGrandmotherDetails from '../../hooks/useGrandmotherDetails'
 import GrandmotherProfile from './components/GrandmotherProfile/GrandmotherProfile'
-import GrandmotherItemsSection from './components/GrandmotherItemsSection/GrandmotherItemsSection'
 
 export default function GrandmotherDetailsPage() {
   const { id } = useParams()
-  const navigate = useNavigate()
   const { data: grandmother, isLoading, isError, error, refetch } = useGrandmotherDetails(id)
   const isNotFound = error?.response?.status === 404
 
@@ -44,20 +43,10 @@ export default function GrandmotherDetailsPage() {
   return (
     <>
       <GrandmotherProfile grandmother={grandmother} />
-
-      {grandmother.items.length > 0 ? (
-        <GrandmotherItemsSection
-          id="dishes-title"
-          title={`من مطبخ ${grandmother.name}`}
-          items={grandmother.items}
-          actionLabel="عرض التفاصيل"
-          onAction={(item) => navigate(`/items/${item.id}`)}
-        />
-      ) : (
-        <p className="container section text-center text-(--color-text-muted)">
-          ما في أصناف معروضة بهالمطبخ حاليًا.
-        </p>
-      )}
+      <GrandmotherBoxes
+        grandMotherId={grandmother.id}
+        grandMotherName={grandmother.name}
+      />
     </>
   )
 }

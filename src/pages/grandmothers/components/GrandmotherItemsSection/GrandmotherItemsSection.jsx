@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { FiChevronLeft } from 'react-icons/fi'
-import SectionHeading from '../sectionHeading/SectionHeading'
+import SectionHeading from '../SectionHeading/SectionHeading'
 import GrandmotherItemCard from '../GrandmotherItemCard/GrandmotherItemCard'
 
 export default function GrandmotherItemsSection({

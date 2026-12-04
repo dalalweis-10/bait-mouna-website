@@ -6,10 +6,111 @@ import GiftFields from '../occasions-gifts/components/GiftFields/GiftFields'
 import { FiGift, FiPlus, FiShoppingBag, FiX } from 'react-icons/fi'
 import Button from '../../components/common/Button'
 import SearchField from '../../components/common/SearchField'
-import GrandmotherItemCard from '../grandmothers/components/GrandmotherItemCard/GrandmotherItemCard'
+import useItemDetails from '../../hooks/useItemDetails'
 import heroImage from '../../assets/yourbox.png'
 
 const MAX_ITEMS = 6
+
+const sizeLabels = {
+  SMALL: 'صغير',
+  MEDIUM: 'وسط',
+  LARGE: 'كبير',
+}
+
+function CustomBoxItemCard({ product, selectedItem, boxIsFull, onAdd, onQuantityChange }) {
+  const [quantity, setQuantity] = useState(1)
+  const needsDetails = !product.size || product.stockQuantity == null
+  const { data: details, isFetching, isError, refetch } = useItemDetails(
+    needsDetails ? product.id : undefined,
+  )
+  const size = details?.size ?? product.size
+  const stock = details?.stockQuantity ?? product.stockQuantity
+  const maxQuantity = stock == null ? 99 : Math.min(99, Math.max(0, Number(stock) || 0))
+  const isSelected = selectedItem != null
+  const selectedQuantity = selectedItem?.quantity ?? Math.min(quantity, maxQuantity)
+  const canAdjust = isSelected || (!boxIsFull && maxQuantity > 0)
+  function changeQuantity(nextQuantity) {
+    if (selectedItem) {
+      onQuantityChange(product.id, nextQuantity)
+    } else {
+      setQuantity(nextQuantity)
+    }
+  }
+
+  const actionLabel = isSelected
+    ? 'تمت الإضافة'
+    : maxQuantity === 0
+      ? 'نفد المخزون'
+      : boxIsFull
+        ? 'الصندوق ممتلئ'
+        : 'أضف إلى الصندوق'
+
+  return (
+    <article className="interactive-card flex h-full min-w-0 flex-col overflow-hidden rounded-(--radius-xl) border border-(--color-border-soft) bg-(--color-surface)">
+      <ProductThumbnail item={product} className="aspect-[4/3] w-full" />
+
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <h3 className="font-heading text-2xl leading-snug">{product.name}</h3>
+        {product.description && (
+          <p className="mb-auto text-sm leading-relaxed text-(--color-text-secondary)">
+            {product.description}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--color-border-soft) pt-3">
+          <div className="text-sm text-(--color-text-secondary)">
+            {size ? (
+              <span>الحجم {sizeLabels[size] ?? size}</span>
+            ) : isFetching ? (
+              <span>جارٍ تحميل الحجم…</span>
+            ) : isError ? (
+              <button type="button" onClick={() => refetch()} className="underline">
+                إعادة تحميل الحجم
+              </button>
+            ) : (
+              <span>الحجم غير محدّد</span>
+            )}
+          </div>
+
+          <div role="group" aria-label={`كمية ${product.name}`} className="flex items-center rounded-lg border border-(--color-border-soft)">
+            <button
+              type="button"
+              disabled={!canAdjust || selectedQuantity <= 1}
+              onClick={() => changeQuantity(selectedQuantity - 1)}
+              className="grid size-9 place-items-center disabled:opacity-40"
+              aria-label={`إنقاص كمية ${product.name}`}
+            >
+              −
+            </button>
+            <output className="min-w-7 text-center tabular-nums">{selectedQuantity}</output>
+            <button
+              type="button"
+              disabled={!canAdjust || selectedQuantity >= maxQuantity}
+              onClick={() => changeQuantity(selectedQuantity + 1)}
+              className="grid size-9 place-items-center disabled:opacity-40"
+              aria-label={`زيادة كمية ${product.name}`}
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <bdi dir="ltr" className="font-bold text-(--color-accent)">
+            {product.price} $
+          </bdi>
+          <Button
+            onClick={() => onAdd({ ...product, size, quantity: selectedQuantity })}
+            disabled={isSelected || !canAdjust || (needsDetails && isFetching)}
+            className="rounded-lg bg-(--color-primary) px-3 py-2 text-sm text-(--color-on-primary) disabled:opacity-55"
+          >
+            {actionLabel}
+          </Button>
+        </div>
+      </div>
+    </article>
+  )
+}
 
 function ProductThumbnail({ item, className }) {
   if (item.image) {
@@ -27,7 +128,7 @@ function ProductThumbnail({ item, className }) {
 }
 
 function BoxSummary({ items, onRemove, onConfirm, message, giftFields, isGift }) {
-  const total = items.reduce((sum, item) => sum + item.price, 0)
+  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const emptySlots = MAX_ITEMS - items.length
 
   return (
@@ -74,9 +175,9 @@ function BoxSummary({ items, onRemove, onConfirm, message, giftFields, isGift })
                 className="size-10 shrink-0 rounded-md"
               />
               <span className="min-w-0 flex-1 font-bold wrap-anywhere">
-                {item.name}
+                {item.name} × {item.quantity}
               </span>
-              <bdi dir="ltr" className="shrink-0">{item.price} $</bdi>
+              <bdi dir="ltr" className="shrink-0">{item.price * item.quantity} $</bdi>
 
               <button
                 type="button"
@@ -145,11 +246,11 @@ export default function CustomBoxPage() {
             name: 'صندوق هدية مخصّص',
             quantity: 1,
             unit: 'صندوق',
-            contents: items.map(({ id, name }) => ({ id, name })),
+            contents: items.map(({ id, name, size, quantity }) => ({ id, name, size, quantity })),
           }],
           customBox: {
             shopId,
-            items: items.map(({ id }) => ({ id, quantity: 1 })),
+            items: items.map(({ id, quantity }) => ({ id, quantity })),
           },
           giftOption: { ...gift, cardMessage: gift.cardMessage.trim() },
         },
@@ -218,6 +319,13 @@ export default function CustomBoxPage() {
 
       return [...current, product]
     })
+    setMessage('')
+  }
+
+  function updateProductQuantity(id, quantity) {
+    setItems(current => current.map(item =>
+      item.id === id ? { ...item, quantity } : item,
+    ))
     setMessage('')
   }
 
@@ -340,20 +448,14 @@ export default function CustomBoxPage() {
             ) : visibleProducts.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {visibleProducts.map(product => {
-                const isSelected = items.some(item => item.id === product.id)
-                let actionLabel = 'أضف إلى الصندوق'
-
-                if (isSelected) actionLabel = 'تمت الإضافة'
-                else if (boxIsFull) actionLabel = 'الصندوق ممتلئ'
-
                 return (
-                  <GrandmotherItemCard
+                  <CustomBoxItemCard
                     key={product.id}
-                    item={product}
-                    actionLabel={actionLabel}
-                    disabled={isSelected || boxIsFull}
-                    onAction={addProduct}
-                    showDivider
+                    product={product}
+                    selectedItem={items.find(item => item.id === product.id)}
+                    boxIsFull={boxIsFull}
+                    onAdd={addProduct}
+                    onQuantityChange={updateProductQuantity}
                   />
                 )
               })}
