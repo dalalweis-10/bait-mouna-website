@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getProductDetails, isProductDetailsApiReady } from '../services/productsService'
+import { getProductDetails, isProductDetailsApiReady } from '../api/productsApi'
 
 export default function useProductDetails(id) {
   return useQuery({

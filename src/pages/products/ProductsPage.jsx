@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import useProducts from '../../hooks/useProducts'
-import { isProductsApiReady } from '../../services/productsService'
+import { isProductsApiReady } from '../../api/productsApi'
 import ProductsHero from './components/ProductsHero/ProductsHero'
 import ProductsToolbar from './components/ProductsToolbar/ProductsToolbar'
 import ProductsGrid from './components/ProductsGrid/ProductsGrid'

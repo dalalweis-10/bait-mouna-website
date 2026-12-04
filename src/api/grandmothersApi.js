@@ -1,4 +1,4 @@
-import axiosInstance from '../api/axiosInstance'
+import axiosInstance from './axiosInstance'
 
 export const getGrandmotherDetailsUrl = (id) =>
   `${grandmothersListUrl}/${encodeURIComponent(id)}`

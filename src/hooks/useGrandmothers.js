@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getGrandmothers } from '../services/grandmothersService'
+import { getGrandmothers } from '../api/grandmothersApi'
 
 const loadingState = { data: [], loading: true, error: false }
 

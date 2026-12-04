@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getGrandmotherDetails, isGrandmotherApiReady } from '../services/grandmothersService'
+import { getGrandmotherDetails, isGrandmotherApiReady } from '../api/grandmothersApi'
 
 export default function useGrandmotherDetails(id) {
   return useQuery({

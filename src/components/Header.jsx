@@ -57,10 +57,17 @@ export default function Header() {
             <FiBox size={20} />
           </Link>
 
-          <Link to="/profile" aria-label="الملف الشخصي" title="الملف الشخصي"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-(--color-icon-primary) hover:bg-(--color-surface-warm-2)">
-            <FiUser aria-hidden="true" size={19} />
-          </Link>
+          {session && (
+            <Link
+              to="/profile"
+              onClick={closeMenu}
+              title="حسابي"
+              className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-(--color-icon-primary) hover:bg-(--color-surface-warm-2)"
+            >
+              <FiUser aria-hidden="true" size={19} />
+              <span className="sr-only">حسابي</span>
+            </Link>
+          )}
           {session ? (
             <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending}
               className="whitespace-nowrap rounded-full border border-(--color-primary) px-3 py-2 text-sm text-(--color-primary) hover:bg-(--color-surface-warm-2) disabled:opacity-70">
