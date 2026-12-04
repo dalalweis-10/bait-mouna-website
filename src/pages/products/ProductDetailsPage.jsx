@@ -91,15 +91,19 @@ function productImage(product) {
   return imageFiles[`/src/assets/product-details/${product.image}`]
 }
 
-function ProductPurchase({ product }) {
-  const sizes = product.sizes ?? [{ name: 'عبوة واحدة', price: product.price }]
+export function ProductPurchase({ product, grandmotherName = 'أم العبد' }) {
+  const maxQuantity = Number.isFinite(product.stockQuantity)
+    ? Math.max(0, Math.min(99, product.stockQuantity))
+    : 99
+  const isOutOfStock = maxQuantity === 0
+  const sizes = product.sizes ?? [{ name: 'عبوة واحدة', weight: product.size, price: product.price }]
   const [sizeIndex, setSizeIndex] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [message, setMessage] = useState('')
   const selectedSize = sizes[sizeIndex]
 
   function changeQuantity(amount) {
-    setQuantity(current => Math.min(99, Math.max(1, current + amount)))
+    setQuantity(current => Math.min(maxQuantity, Math.max(1, current + amount)))
     setMessage('')
   }
 
@@ -110,7 +114,7 @@ function ProductPurchase({ product }) {
           {product.name}
         </h1>
         <p className="text-sm font-bold text-(--color-primary) mt-3">
-          تحضير الجدة أم العبد
+          {grandmotherName ? `تحضير الجدة ${grandmotherName}` : null}
         </p>
         <p className="mt-3 text-[length:var(--font-body-small)] leading-relaxed">
           {product.description}
@@ -166,14 +170,14 @@ function ProductPurchase({ product }) {
           </button>
 
           <output className="min-w-5 text-center" aria-label="الكمية المختارة">
-            {quantity}
+            {isOutOfStock ? 0 : quantity}
           </output>
 
           <button
             type="button"
             className="grid size-9 place-items-center disabled:opacity-40"
             onClick={() => changeQuantity(1)}
-            disabled={quantity === 99}
+            disabled={quantity >= maxQuantity}
             aria-label="زيادة الكمية"
           >
             <FiPlus aria-hidden="true" />
@@ -182,12 +186,13 @@ function ProductPurchase({ product }) {
 
         <Button
           className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-(--color-primary) px-3 text-sm text-white hover:bg-(--color-primary-dark)"
+          disabled={isOutOfStock}
           onClick={() =>
             setMessage(`اختيارك: ${quantity} × ${selectedSize.name}. هذه معاينة للسلة.`)
           }
         >
           <FiShoppingBag aria-hidden="true" />
-          أضف إلى السلة
+          {isOutOfStock ? 'نفد المخزون' : 'أضف إلى السلة'}
         </Button>
       </div>
 

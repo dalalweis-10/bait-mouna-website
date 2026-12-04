@@ -4,7 +4,7 @@ import { getGrandmotherDetails, isGrandmotherApiReady } from '../services/grandm
 export default function useGrandmotherDetails(id) {
   return useQuery({
     queryKey: ['grandmother', id],
-    queryFn: () => getGrandmotherDetails(id),
+    queryFn: ({ signal }) => getGrandmotherDetails(id, { signal }),
     enabled: isGrandmotherApiReady && Boolean(id),
   })
 }
