@@ -1,187 +1,93 @@
-import { useState } from 'react'
+import { NAV_LINKS } from './navigationLinks'
 import { Link } from 'react-router-dom'
-import { FiMail, FiPhone } from 'react-icons/fi'
-import { FaFacebookF, FaInstagram, FaWhatsapp, FaYoutube } from 'react-icons/fa'
+import { FiChevronDown, FiMail, FiPhone } from 'react-icons/fi'
+import { FaFacebookF, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 
-const QUICK_LINKS = [
-  { id: 'home', label: 'الرئيسية', to: '/' },
-  { id: 'subscriptions', label: 'الاشتراكات', to: '/subscriptions' },
-  { id: 'boxes', label: 'البوكسات', to: '/products' },
-  { id: 'grandmothers', label: 'الجدات', to: '/grandmothers' },
-  { id: 'occasions', label: 'المناسبات والهدايا', to: '/occasions' },
-  { id: 'international', label: 'الشحن الدولي', to: '/international-orders' },
+const quickLinks = [{ label: 'الرئيسية', to: '/' }, ...NAV_LINKS]
+
+const socialLinks = [
+  { label: 'إنستغرام', Icon: FaInstagram, href: 'https://www.instagram.com/namlyyh/' },
+  { label: 'فيسبوك', Icon: FaFacebookF },
+  { label: 'واتساب', Icon: FaWhatsapp },
 ]
 
-const SERVICE_LINKS = [
-  { id: 'contact', label: 'تواصل معنا', to: '/contact' },
-  { id: 'faq', label: 'الأسئلة الشائعة', to: '/faq' },
-  { id: 'privacy', label: 'سياسة الخصوصية', to: '/privacy' },
-  { id: 'terms', label: 'شروط الاستخدام', to: '/terms' },
-]
+const heading = 'mb-3 text-xl font-bold text-(--color-primary-dark)'
+const link = 'transition-colors hover:text-(--color-accent) hover:underline underline-offset-4'
+const icon = 'grid size-10 place-items-center rounded-full border border-(--color-divider-warm) bg-(--color-surface) text-(--color-primary-dark)'
 
-// TODO (أنت): ضع روابط حسابات التواصل الحقيقية في href
-const SOCIALS = [
-  { id: 'instagram', label: 'إنستغرام', icon: FaInstagram, href: '' },
-  { id: 'facebook', label: 'فيسبوك', icon: FaFacebookF, href: '' },
-  { id: 'whatsapp', label: 'واتساب', icon: FaWhatsapp, href: '' },
-  { id: 'youtube', label: 'يوتيوب', icon: FaYoutube, href: '' },
-]
-
-const PHONE = '+963 11 234 5678'
-const EMAIL = 'hello@namlia.com'
-
-const columnClass = 'lg:border-e lg:border-(--color-divider-warm) lg:pe-(--space-6)'
-const headingClass = 'mb-(--space-4) text-[length:var(--font-label-1)]'
-const linkClass =
-  'text-[length:var(--font-label-2)] text-(--color-text-primary) hover:text-(--color-accent)'
-
-function Divider() {
+export default function Footer() {
   return (
-    <div className="relative h-px bg-(--color-divider-warm)" aria-hidden="true">
-      <span className="absolute start-1/2 top-1/2 size-2 -translate-y-1/2 rotate-45 bg-(--color-secondary)" />
-    </div>
-  )
-}
-
-// onSubscribe(email): مرّره من الأب عند ربط الـ API
-export default function Footer({ onSubscribe }) {
-  const [email, setEmail] = useState('')
-  const [status, setStatus] = useState('')
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (!email.trim()) {
-      setStatus('الرجاء إدخال البريد الإلكتروني')
-      return
-    }
-    if (!onSubscribe) {
-      setStatus('خدمة الاشتراك غير مفعّلة بعد')
-      return
-    }
-    onSubscribe(email.trim())
-    setEmail('')
-    setStatus('')
-  }
-
-  return (
-    <footer className="footer-surface mt-(--section-spacing)">
-      <Divider />
-      <div className="container grid grid-cols-1 gap-(--space-8) py-(--space-10) sm:grid-cols-2 lg:grid-cols-4 lg:gap-(--space-6)">
-        {/* العلامة */}
-        <div className={columnClass}>
-          <Link to="/" className="font-heading text-[length:var(--font-h4)] text-(--color-text-primary)">
-            نملية
+    <footer dir="rtl" className="mt-(--section-spacing) border-t border-(--color-divider-warm) bg-(--color-surface-warm-2)">
+      <div className="container grid gap-x-8 gap-y-7 py-8 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_0.95fr_1.15fr] lg:py-10">
+        <div>
+          <Link to="/" className="inline-flex items-center gap-3">
+            <img src={import.meta.env.BASE_URL + 'namlia-footer-logo.png'} alt="" width="44" height="66" />
+            <span className="font-heading text-3xl text-(--color-primary-dark)">نملية</span>
           </Link>
-          <p className="mt-(--space-1) text-[length:var(--font-caption)] text-(--color-accent)">
-            مأكولات ومونة بيتية بأيادي الجدات
-          </p>
-          <p className="mt-(--space-4) text-[length:var(--font-caption)] leading-[1.9]">
-            نحيي نكهات البيوت الشامية القديمة ومونة المواسم المحضّرة على الأصول، من مطبخ جداتنا إلى مائدتكم بكل عناية وصدق.
-          </p>
-          <blockquote className="mt-(--space-4) rounded-(--radius-md) border-s-2 border-(--color-accent) bg-(--color-surface-warm) p-(--space-3) text-[length:var(--font-caption)] leading-[1.9]">
-            «كل مرطبان يحمل حكاية، وكل طبخة تحضّر بصبر وحبّ كما في بيت الجدّة.»
-            <span className="mt-(--space-1) block text-(--color-text-secondary)">— وصفات ملوّنة حيلًا بعد حيل</span>
-          </blockquote>
+          <p className="mt-2 text-sm leading-relaxed">مونة وأكلات بيتية من إيدين الجدات.</p>
         </div>
 
-        {/* روابط سريعة */}
-        <nav aria-label="روابط سريعة" className={columnClass}>
-          <h3 className={headingClass}>روابط سريعة</h3>
-          <ul className="flex flex-col gap-(--space-3)">
-            {QUICK_LINKS.map((l) => (
-              <li key={l.id}>
-                <Link to={l.to} className={linkClass}>{l.label}</Link>
-              </li>
+        <nav aria-label="روابط سريعة">
+          <h2 className={heading}>روابط سريعة</h2>
+          <ul className="grid gap-2 text-sm">
+            {quickLinks.map(({ label, to }) => (
+              <li key={to}><Link className={link} to={to}>{label}</Link></li>
             ))}
           </ul>
         </nav>
 
-        {/* خدمة العملاء */}
-        <nav aria-label="خدمة العملاء" className={columnClass}>
-          <h3 className={headingClass}>خدمة العملاء</h3>
-          <ul className="flex flex-col gap-(--space-3)">
-            {SERVICE_LINKS.map((l) => (
-              <li key={l.id}>
-                <Link to={l.to} className={linkClass}>{l.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        {/* تواصل معنا */}
         <div>
-          <h3 className={headingClass}>تواصل معنا</h3>
-          <ul className="flex flex-col gap-(--space-3) text-[length:var(--font-label-2)]">
+          <h2 className={heading}>خدمة العملاء</h2>
+          <div className="grid justify-items-start gap-2 text-sm">
+            <details className="group">
+              <summary className={link + ' flex cursor-pointer list-none items-center gap-2'}>
+                الأسئلة الشائعة
+                <FiChevronDown aria-hidden="true" className="group-open:rotate-180" />
+              </summary>
+              <p className="mt-2 font-semibold">كيف أختار خطة اشتراك؟</p>
+              <p>من صفحة الاشتراكات، اختر خطة أسبوعية أو شهرية، ثم حدّد طبخاتك لكل يوم.</p>
+            </details>
+            <a href="#footer-contact" className={link}>تواصل معنا</a>
+          </div>
+        </div>
+
+        <div id="footer-contact" tabIndex={-1}>
+          <h2 className={heading}>تواصل معنا</h2>
+          <ul className="grid gap-2 text-sm">
             <li>
-              <a href={`tel:${PHONE.replace(/\s/g, '')}`} className="flex items-center gap-(--space-2) hover:text-(--color-accent)">
-                <FiPhone size={16} />
-                <span dir="ltr">{PHONE}</span>
+              <a href="tel:+963112345678" className={link + ' inline-flex items-center gap-2'}>
+                <FiPhone aria-hidden="true" />
+                <bdi dir="ltr">+963 11 234 5678</bdi>
               </a>
             </li>
             <li>
-              <a href={`mailto:${EMAIL}`} className="flex items-center gap-(--space-2) hover:text-(--color-accent)">
-                <FiMail size={16} />
-                <span dir="ltr">{EMAIL}</span>
+              <a href="mailto:hello@namlia.com" className={link + ' inline-flex items-center gap-2'}>
+                <FiMail aria-hidden="true" />
+                <bdi dir="ltr">hello@namlia.com</bdi>
               </a>
             </li>
           </ul>
-
-          <ul className="mt-(--space-4) flex gap-(--space-3)">
-            {SOCIALS.map(({ id, label, icon: Icon, href }) => (
-              <li key={id}>
+          <ul className="mt-4 flex gap-2">
+            {socialLinks.map(({ label, Icon, href }) => (
+              <li key={label}>
                 {href ? (
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className="interactive-button flex size-9 items-center justify-center rounded-full border border-(--color-border) bg-(--color-surface) hover:text-(--color-accent)"
-                  >
-                    <Icon size={15} />
+                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
+                    className={icon + ' transition-colors hover:bg-(--color-primary) hover:text-white'}>
+                    <Icon aria-hidden="true" size={16} />
                   </a>
                 ) : (
-                  <button
-                    type="button"
-                    disabled
-                    aria-label={`${label} (الرابط غير مضاف بعد)`}
-                    className="flex size-9 cursor-not-allowed items-center justify-center rounded-full border border-(--color-border) bg-(--color-surface) opacity-70"
-                  >
-                    <Icon size={15} />
-                  </button>
+                  <span role="img" aria-label={label + '، الرابط لم يُضف بعد'} className={icon + ' opacity-55'}>
+                    <Icon aria-hidden="true" size={16} />
+                  </span>
                 )}
               </li>
             ))}
           </ul>
-
-          <form onSubmit={handleSubmit} className="mt-(--space-6)" noValidate>
-            <label htmlFor="footer-email" className="mb-(--space-2) block text-[length:var(--font-caption)]">
-              اشترك في رسائل مطبخ الجدّة ومواسم المونة
-            </label>
-            <div className="flex gap-(--space-2)">
-              <input
-                id="footer-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="بريدك الإلكتروني"
-                className="min-w-0 flex-1 rounded-(--radius-md) border border-(--color-input-border) bg-(--color-input-bg) px-(--space-3) py-(--space-2) text-[length:var(--font-caption)] focus-visible:outline-2 focus-visible:outline-(--color-secondary)"
-              />
-              <button
-                type="submit"
-                className="interactive-button rounded-(--radius-md) bg-(--color-primary) px-(--space-4) text-[length:var(--font-label-2)] text-(--color-on-primary) hover:bg-(--color-primary-dark)"
-              >
-                اشتراك
-              </button>
-            </div>
-            {status && (
-              <p role="status" className="mt-(--space-2) text-[length:var(--font-caption)]">
-                {status}
-              </p>
-            )}
-          </form>
         </div>
       </div>
-      <Divider />
+
+      <div className="border-t border-(--color-divider-warm)">
+<div className="container py-3 text-center text-sm">© {new Date().getFullYear()} نملية</div>      </div>
     </footer>
   )
 }

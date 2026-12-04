@@ -1,13 +1,15 @@
+import { Outlet, useMatch } from 'react-router-dom'
 import BackButton from './common/BackButton'
-
-import { Outlet } from 'react-router-dom'
-import Header from './Header'
 import Footer from './Footer'
+import Header from './Header'
 
 function MainLayout() {
+  const isLoginPage = useMatch('/login')
+  const isRegisterPage = useMatch('/register')
+
   return (
     <>
-      <Header />
+      {!isLoginPage && !isRegisterPage && <Header />}
       <BackButton />
       <Outlet />
       <Footer />

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   FiArrowLeft,
   FiCalendar,
@@ -59,7 +58,7 @@ const benefits = [
   {
     icon: FiSliders,
     title: 'مرونة بالاختيار',
-    text: 'عدّل الوجبة أو غيّر الجدة قبل موعد الوجبة بـ٢٤ ساعة.',
+    text: 'عدّل طبخات اليوم قبل بدايته بـ٢٤ ساعة.',
   },
   {
     icon: FiHeart,
@@ -76,10 +75,10 @@ const benefits = [
 const cardClass =
   'rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) transition-[border-color,box-shadow,translate] duration-200 hover:border-(--color-primary)/40 hover:shadow-sm motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none'
 
-function PlanCard({ plan, onSelect }) {
+function PlanCard({ plan }) {
   return (
-    <article className={`${cardClass} flex h-full flex-col overflow-hidden shadow-(--shadow-card)`}>
-      <div className="aspect-video overflow-hidden bg-(--color-surface-warm-2)">
+    <article className={cardClass + " flex h-full flex-col overflow-hidden p-2 shadow-(--shadow-card)"}>
+      <div className="aspect-[8/3] overflow-hidden rounded-xl bg-(--color-surface-warm-2)">
         <img
           src={plan.image}
           alt=""
@@ -88,22 +87,24 @@ function PlanCard({ plan, onSelect }) {
         />
       </div>
 
-      <div className="flex flex-1 flex-col items-start gap-2 p-4 sm:p-5">
-        <span className="rounded-full bg-(--color-secondary)/45 px-3 py-1 text-sm font-bold">
-          {plan.duration}
-        </span>
+      <div className="flex flex-1 flex-col gap-3 px-3 pt-3 pb-2 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-xl leading-tight sm:text-2xl">{plan.title}</h3>
+          <span className="rounded-full bg-(--color-secondary)/45 px-3 py-1 text-sm font-bold">
+            {plan.duration}
+          </span>
+        </div>
 
-        <h3 className="text-xl leading-tight sm:text-2xl">{plan.title}</h3>
         <p className="text-sm leading-relaxed">{plan.description}</p>
 
-        <div className="mt-auto flex w-full justify-end border-t border-(--color-border-soft) pt-3">
+        <div className="mt-auto flex justify-end border-t border-(--color-border-soft) pt-3">
           <Button
-            className="group inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-(--color-primary) px-4 py-2 text-sm font-semibold text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) motion-reduce:transition-none"
-            onClick={() => onSelect(plan)}
+            to={"/subscriptions/" + plan.id + "/meals"}
+            className="group inline-flex min-h-9! w-fit items-center gap-1.5! rounded-lg! bg-(--color-primary) px-3! py-1! text-sm! font-semibold text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark)"
           >
             {plan.action}
             <FiArrowLeft
-              size={16}
+              size={14}
               aria-hidden="true"
               className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-x-1"
             />
@@ -135,11 +136,9 @@ function InfoGrid({ entries, columns }) {
 }
 
 export default function SubscriptionsPage() {
-  const [selectedPlan, setSelectedPlan] = useState(null)
-
   return (
     <main dir="rtl">
-      <section className="container grid items-center gap-5 py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,420px)] md:gap-8 md:py-7">
+      <section className="container grid items-center gap-5 py-5 md:grid-cols-[minmax(0,440px)_minmax(0,420px)] md:justify-center md:gap-5 md:py-7">
         <div>
           <h1 className="text-[length:var(--font-h4)] leading-tight">
             خلي طعم البيت معك كل يوم
@@ -166,21 +165,16 @@ export default function SubscriptionsPage() {
         >
           اختر خطة الاشتراك المناسبة لك
         </h2>
-        <p className="mx-auto mt-2 mb-6 max-w-lg text-center">
-          دفعة واحدة للمدة المختارة، والتجديد اختياري من حسابك.
-        </p>
+        <div className="mt-3 mb-6 flex justify-center">
+          <p className="rounded-full bg-(--color-primary)/10 px-4 py-1 text-sm font-semibold text-(--color-primary-dark)">حسم ١٠٪ عند تأكيد الاشتراك</p>
+        </div>
 
         <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
           {plans.map(plan => (
-            <PlanCard key={plan.id} plan={plan} onSelect={setSelectedPlan} />
+            <PlanCard key={plan.id} plan={plan} />
           ))}
         </div>
 
-        {selectedPlan && (
-          <p role="status" className="mx-auto mt-4 max-w-4xl text-sm">
-            اخترت {selectedPlan.title}. اختيار الوجبات بيتفعّل لما تجهز صفحته.
-          </p>
-        )}
       </section>
 
       <section

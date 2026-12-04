@@ -1,41 +1,34 @@
-export default function AuthLayout({
-  image,
-  imageAlt = '',
-  title,
-  subtitle,
-  children,
-  footer,
-}) {
+import { useId } from 'react'
+import { Link } from 'react-router-dom'
+import heroImage from '../../assets/HeroNamliah.jpg'
+
+export default function AuthLayout({ title, subtitle, footerText, linkTo, linkText, children }) {
+  const titleId = useId()
+
   return (
-    <section className="container mb-(--section-spacing)">
-      <div className="grid overflow-hidden rounded-(--radius-xl) bg-(--color-surface) md:grid-cols-2">
-        {/* الجهة اليمنى (RTL): البطاقة */}
-        <div className="flex items-center justify-center px-(--space-4) py-(--space-10) md:px-(--space-8)">
-          <div className="w-full max-w-[440px] rounded-(--radius-xl) border border-(--color-border-soft) bg-(--color-surface-warm) p-(--space-6) shadow-(--shadow-hover) md:p-(--space-8)">
-            <h1 className="text-[length:var(--font-h4)] leading-[1.4]">{title}</h1>
-            {subtitle && (
-              <p className="mt-(--space-2) text-[length:var(--font-label-2)] text-(--color-text-primary)">
-                {subtitle}
-              </p>
-            )}
-            <div className="mt-(--space-6)">{children}</div>
-            {footer && (
-              <div className="mt-(--space-6) border-t border-dashed border-(--color-divider-warm) pt-(--space-4) text-center text-[length:var(--font-caption)]">
-                {footer}
-              </div>
-            )}
-          </div>
+    <main dir="rtl" className="relative isolate grid min-h-svh place-items-center overflow-hidden bg-(--color-surface-warm-2) px-4 py-8 sm:px-8 sm:py-12">
+      <img src={heroImage} alt="" className="pointer-events-none absolute inset-0 -z-20 size-full object-cover object-center" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#211b14]/45" />
+
+      <section aria-labelledby={titleId} className="w-full max-w-[27rem] rounded-[1.75rem] border border-white/60 bg-(--color-surface)/95 p-6 shadow-2xl backdrop-blur-md sm:p-9">
+        <header className="mb-6 text-center">
+          <h1 id={titleId} className="text-center text-3xl leading-tight text-(--color-primary-dark) sm:text-4xl">
+          {title}
+        </h1>
+          {subtitle && <p className="mt-2 text-sm leading-relaxed">{subtitle}</p>}
+        </header>
+
+        <div className="[&_label]:font-semibold [&_input:not([type=checkbox])]:h-12 [&_input:not([type=checkbox])]:text-base [&_input:is([type=email],[type=tel])]:text-right [&_button[type=submit]]:min-h-12 [&_button[type=submit]]:font-bold [&_button[aria-label]]:grid [&_button[aria-label]]:size-8 [&_button[aria-label]]:place-items-center [&_button[aria-label]]:rounded-lg [&_button[aria-label]:hover]:bg-(--color-surface-warm-2)">
+          {children}
         </div>
 
-        {/* الجهة اليسرى: الصورة تملأ نصفها كاملاً */}
-        <div className="relative order-first min-h-[260px] md:order-last md:min-h-[640px]">
-          <img
-            src={image}
-            alt={imageAlt}
-            className="absolute inset-0 h-full w-full object-cover object-left"
-          />
-        </div>
-      </div>
-    </section>
+        <p className="mt-5 border-t border-(--color-border-soft) pt-3 text-center text-sm">
+          {footerText}{' '}
+          <Link to={linkTo} className="inline-flex min-h-11 items-center rounded-md px-2 font-bold text-(--color-primary-dark) underline decoration-(--color-border-soft) underline-offset-4 hover:decoration-current">
+            {linkText}
+          </Link>
+        </p>
+      </section>
+    </main>
   )
 }
