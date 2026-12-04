@@ -98,7 +98,7 @@ export default function ProductOverview({ product, onAddToCart }) {
             <button
               type="button"
               onClick={() => onAddToCart?.(product, quantity)}
-              disabled={!available}
+              disabled={!available || !onAddToCart}
               className="interactive-button flex h-11 flex-1 items-center justify-center gap-(--space-2) rounded-(--radius-md) bg-(--color-primary) text-[length:var(--font-label-2)] text-(--color-on-primary) hover:bg-(--color-primary-dark) disabled:cursor-not-allowed disabled:opacity-60"
             >
               <FiShoppingBag size={16} aria-hidden="true" />

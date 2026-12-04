@@ -1,30 +1,80 @@
 import axiosInstance from './axiosInstance'
 
-// TODO (API): استبدل null بدالة ترجع مسار قائمة البوكسات الحقيقي. لم أخترع مساراً.
-// طالما هي null تعرض الصفحة بيانات التصميم المؤقتة.
-export const getProductsUrl = null
+export const getProductsUrl = () => '/boxes'
 
-export const isProductsApiReady = typeof getProductsUrl === 'function'
+export const isProductsApiReady = true
 
-// TODO (API): حوّل منتج السيرفر لشكل الواجهة:
-// { id, name, description, price, currency, image, available, itemsCount, grandmotherName, categories }
-const mapProduct = (product) => product
+function mapProduct(box) {
+  const imagePath = box.image ?? box.imageUrl
 
-export async function getProducts(params) {
-  const { data } = await axiosInstance.get(getProductsUrl(), { params })
-  // TODO (API): إذا كانت القائمة داخل حقل (مثل data.items) عدّل هنا
-  return (Array.isArray(data) ? data : []).map(mapProduct)
+  return {
+    id: box.id,
+    name: box.name,
+    description: box.description ?? '',
+    price: box.totalPrice ?? box.price,
+    currency: box.currency ?? '$',
+    image: imagePath
+      ? new URL(imagePath, axiosInstance.defaults.baseURL + '/').href
+      : null,
+    available: box.isAvailable ?? true,
+    itemsCount: box._count?.items ?? box.itemsCount ?? box.items?.length,
+    grandmotherName: box.grandMotherName ?? '',
+    categories: box.season ? [box.season.toLowerCase()] : [],
+  }
 }
-// TODO (API): دالة تستقبل id وترجع مسار تفاصيل البوكس الحقيقي. لم أخترع مساراً.
-export const getProductDetailsUrl = null
+
+export async function getProducts(params, { signal } = {}) {
+  const products = []
+  let page = 1
+
+  while (true) {
+    const { data: result } = await axiosInstance.get(getProductsUrl(), {
+      params: { ...params, page },
+      signal,
+    })
+
+    products.push(...result.data.map(mapProduct))
+
+    if (!result.data.length || result.page * result.limit >= result.total) {
+      return products
+    }
+
+    page += 1
+  }
+}
+export const getProductDetailsUrl = (id) => `/boxes/${encodeURIComponent(id)}`
 
 export const isProductDetailsApiReady = typeof getProductDetailsUrl === 'function'
 
-// TODO (API): حوّل رد السيرفر لشكل MOCK_PRODUCT الموجود بـ ProductDetailsPage.jsx
-const mapProductDetails = (data) => data
+function mapProductDetails(box) {
+  const boxItems = (box.boxItems ?? []).map(({ itemId, item, quantity }) => ({
+    id: itemId,
+    name: item?.name ?? '',
+    image: item?.image ?? null,
+    quantity,
+    grandmotherName: item?.grandMotherName ?? '',
+    grandmotherId: item?.grandMotherId ?? null,
+  }))
 
-export async function getProductDetails(id) {
-  const { data } = await axiosInstance.get(getProductDetailsUrl(id))
+  const grandmotherNames = [
+    ...new Set(boxItems.map(item => item.grandmotherName).filter(Boolean)),
+  ]
+
+  return {
+    ...mapProduct(box),
+    grandmotherName: box.grandMotherName ?? grandmotherNames.join('، '),
+    grandmotherId: box.grandMotherId ?? (
+      boxItems[0]?.grandmotherId != null &&
+      boxItems.every(item => item.grandmotherId === boxItems[0].grandmotherId)
+        ? boxItems[0].grandmotherId
+        : null
+    ),
+    boxItems,
+  }
+}
+
+export async function getProductDetails(id, { signal } = {}) {
+  const { data } = await axiosInstance.get(getProductDetailsUrl(id), { signal })
   return mapProductDetails(data)
 }
 

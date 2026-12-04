@@ -1,3 +1,5 @@
+import { useGrandmothers } from '../../hooks/useGrandmothers'
+import useGrandmotherDetails from '../../hooks/useGrandmotherDetails'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import GiftFields from '../occasions-gifts/components/GiftFields/GiftFields'
@@ -8,70 +10,6 @@ import GrandmotherItemCard from '../grandmothers/components/GrandmotherItemCard/
 import heroImage from '../../assets/yourbox.png'
 
 const MAX_ITEMS = 6
-
-const categories = ['الكل', 'مونة ومخللات', 'خلطات بيتية']
-
-const shops = [
-  { id: 'om-alabd', name: 'أم العبد' },
-  { id: 'om-khaled', name: 'أم خالد' },
-]
-
-const imageFiles = import.meta.glob(
-  '/src/assets/product-details/*.{webp,png,jpg,jpeg}',
-  { eager: true, query: '?url', import: 'default' },
-)
-
-function getProductImage(productId) {
-  return Object.entries(imageFiles).find(([path]) =>
-    path.split('/').pop()?.startsWith(`${productId}.`),
-  )?.[1]
-}
-
-const products = [
-  {
-    id: 'makdous',
-    shopId: 'om-alabd',
-    name: 'المكدوس البلدي',
-    category: 'مونة ومخللات',
-    description: 'باذنجان محشو بالجوز والفليفلة ومحفوظ بزيت الزيتون.',
-    price: 14,
-  },
-  {
-    id: 'olives',
-    shopId: 'om-alabd',
-    name: 'الزيتون المكبوس',
-    category: 'مونة ومخللات',
-    description: 'زيتون أخضر متبّل بالليمون والفليفلة.',
-    price: 9,
-  },
-  {
-    id: 'pickles',
-    shopId: 'om-alabd',
-    name: 'المخللات المشكلة',
-    category: 'مونة ومخللات',
-    description: 'خضار بلدية مخلّلة على الطريقة البيتية.',
-    price: 7,
-  },
-  {
-    id: 'zaatar',
-    shopId: 'om-alabd',
-    name: 'الزعتر البلدي',
-    category: 'خلطات بيتية',
-    description: 'خلطة زعتر وسمسم وسماق.',
-    price: 8,
-  },
-  {
-    id: 'pepper',
-    shopId: 'om-khaled',
-    name: 'دبس الفليفلة',
-    category: 'خلطات بيتية',
-    description: 'دبس فليفلة أحمر بنكهة بيتية.',
-    price: 9,
-  },
-].map(product => ({
-  ...product,
-  image: getProductImage(product.id),
-}))
 
 function ProductThumbnail({ item, className }) {
   if (item.image) {
@@ -218,8 +156,15 @@ export default function CustomBoxPage() {
       },
     })
   }
-  const [shopId, setShopId] = useState(shops[0].id)
-  const [category, setCategory] = useState(categories[0])
+  const [shopId, setShopId] = useState('')
+  const {
+    data: shops,
+    loading: shopsLoading,
+    error: shopsError,
+    retry: retryShops,
+  } = useGrandmothers()
+  const shopDetails = useGrandmotherDetails(shopId)
+  const [category, setCategory] = useState('الكل')
   const [search, setSearch] = useState('')
   const [items, setItems] = useState([])
   const [message, setMessage] = useState('')
@@ -227,10 +172,28 @@ export default function CustomBoxPage() {
   const searchTerm = search.trim()
   const boxIsFull = items.length >= MAX_ITEMS
 
+  const products = (shopDetails.isSuccess ? (shopDetails.data?.items ?? []) : [])
+    .filter(product =>
+      product.price != null &&
+      String(product.price).trim() !== '' &&
+      Number.isFinite(Number(product.price)) &&
+      Number(product.price) >= 0 &&
+      (product.stockQuantity == null || Number(product.stockQuantity) > 0),
+    )
+    .map(product => ({
+      ...product,
+      price: Number(product.price),
+      category: product.categoryName?.trim() ?? '',
+    }))
+
+  const categories = [
+    'الكل',
+    ...new Set(products.map(product => product.category).filter(Boolean)),
+  ]
+
   const visibleProducts = products.filter(product =>
-    product.shopId === shopId &&
     (category === 'الكل' || product.category === category) &&
-    `${product.name} ${product.description}`.includes(searchTerm),
+    `${product.name} ${product.description ?? ''}`.includes(searchTerm),
   )
 
   function changeShop(nextShopId) {
@@ -240,12 +203,14 @@ export default function CustomBoxPage() {
 
     setShopId(nextShopId)
     setItems([])
-    setCategory(categories[0])
+    setCategory('الكل')
     setSearch('')
     setMessage('')
   }
 
   function addProduct(product) {
+    if (!products.some(entry => entry.id === product.id)) return
+
     setItems(current => {
       const alreadySelected = current.some(item => item.id === product.id)
 
@@ -295,9 +260,13 @@ export default function CustomBoxPage() {
               متجر الجدة
               <select
                 value={shopId}
+                disabled={shopsLoading || shopsError || shops.length === 0}
                 onChange={event => changeShop(event.target.value)}
                 className="rounded-full border border-(--color-border-soft) bg-transparent px-3 py-1 text-sm"
               >
+                <option value="" disabled>
+                  {shopsLoading ? 'جارٍ تحميل الجدّات…' : 'اختاروا متجر الجدّة'}
+                </option>
                 {shops.map(shop => (
                   <option key={shop.id} value={shop.id}>
                     {shop.name}
@@ -344,7 +313,31 @@ export default function CustomBoxPage() {
             </div>
           </div>
 
-          {visibleProducts.length > 0 ? (
+          {shopsLoading ? (
+              <p role="status">جارٍ تحميل الجدّات…</p>
+            ) : shopsError ? (
+              <div className="grid justify-items-start gap-2">
+                <p role="alert">تعذّر تحميل قائمة الجدّات.</p>
+                <button type="button" onClick={retryShops} className="text-(--color-primary) underline">
+                  إعادة المحاولة
+                </button>
+              </div>
+            ) : shops.length === 0 ? (
+              <p>ما في متاجر متاحة حاليًا.</p>
+            ) : !shopId ? (
+              <p>اختاروا متجر الجدّة لتظهر الأصناف.</p>
+            ) : shopDetails.isLoading ? (
+              <p role="status">جارٍ تحميل الأصناف…</p>
+            ) : shopDetails.isError ? (
+              <div className="grid justify-items-start gap-2">
+                <p role="alert">تعذّر تحميل أصناف هالمتجر.</p>
+                <button type="button" onClick={() => shopDetails.refetch()} className="text-(--color-primary) underline">
+                  إعادة المحاولة
+                </button>
+              </div>
+            ) : products.length === 0 ? (
+              <p>ما في أصناف متاحة لهالمتجر حاليًا.</p>
+            ) : visibleProducts.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {visibleProducts.map(product => {
                 const isSelected = items.some(item => item.id === product.id)

@@ -29,7 +29,7 @@ export default function ProductsGrid({
         </h2>
 
         <span className="text-[length:var(--font-caption)] text-(--color-text-muted)">
-          {products.length} منتجات متاحة
+          الصناديق المعروضة ({products.length})
         </span>
       </header>
 
@@ -59,7 +59,9 @@ export default function ProductsGrid({
       ) : products.length === 0 ? (
         <div className="py-(--space-12) text-center">
           <p className="text-[length:var(--font-label-2)] text-(--color-text-muted)">
-            لا يوجد صناديق  مطابقة لبحثك.
+            {onClearFilters
+              ? 'لا توجد صناديق مطابقة للبحث أو التصنيف.'
+              : 'ما في صناديق متاحة حاليًا.'}
           </p>
 
           {onClearFilters && (

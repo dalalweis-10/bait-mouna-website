@@ -3,8 +3,8 @@ import { getProductDetails, isProductDetailsApiReady } from '../api/productsApi'
 
 export default function useProductDetails(id) {
   return useQuery({
-    queryKey: ['product', id],
-    queryFn: () => getProductDetails(id),
+    queryKey: ['box', id],
+    queryFn: ({ signal }) => getProductDetails(id, { signal }),
     enabled: isProductDetailsApiReady && Boolean(id),
   })
 }

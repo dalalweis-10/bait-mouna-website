@@ -1,9 +1,15 @@
+import { Link } from 'react-router-dom'
+
 function ContentCard({ item }) {
   const { name, description, quantityLabel, image } = item
   return (
     <article className="flex h-full items-center gap-(--space-3) rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface-warm) p-(--space-3) shadow-(--shadow-card)">
       <div className="min-w-0 flex-1">
-        <h3 className="text-[length:var(--font-label-2)] font-semibold leading-[1.4]">{name}</h3>
+        <h3 className="text-[length:var(--font-label-2)] font-semibold leading-[1.4]">
+          {item.to ? (
+            <Link to={item.to} className="hover:underline">{name}</Link>
+          ) : name}
+        </h3>
         <p className="mt-(--space-1) text-[length:var(--font-caption)] leading-[1.8] text-(--color-text-muted)">
           {description}
         </p>

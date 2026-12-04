@@ -1,3 +1,4 @@
+import BoxDetailsPage from './BoxDetailsPage'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -202,6 +203,12 @@ export function ProductPurchase({ product, grandmotherName = 'أم العبد' }
 }
 
 export default function ProductDetailsPage() {
+  const { id } = useParams()
+
+  return /^\d+$/.test(id ?? '') ? <BoxDetailsPage /> : <LocalProductDetails />
+}
+
+function LocalProductDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
   const product = products.find(item => item.id === id)
