@@ -1,0 +1,152 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import ShippingItemCard from './components/ShippingItemCard/ShippingItemCard'
+import { shippingCountries, shippingShops } from './data/shippingItems'
+
+const fieldClass =
+  'min-h-11 w-full rounded-lg border border-(--color-border-soft) bg-(--color-surface) px-3 py-2'
+
+export default function InternationalOrdersPage() {
+  const navigate = useNavigate()
+  const [shopId, setShopId] = useState('')
+  const [quantities, setQuantities] = useState({})
+
+  const shop = shippingShops.find(entry => entry.id === shopId)
+  const items = (shop?.items ?? [])
+    .filter(item => quantities[item.id] > 0)
+    .map(item => ({ ...item, quantity: quantities[item.id], unit: 'قطعة' }))
+  const itemCount = items.reduce((total, item) => total + item.quantity, 0)
+  const weight = items.reduce((total, item) => total + item.weight * item.quantity, 0)
+
+  function changeShop(nextShopId) {
+    if (itemCount && !window.confirm('تغيير الجدّة رح يفرّغ الأصناف المختارة. متابعة؟')) return
+
+    setShopId(nextShopId)
+    setQuantities({})
+  }
+
+  function changeQuantity(id, amount) {
+    setQuantities(current => ({
+      ...current,
+      [id]: Math.max(0, (current[id] ?? 0) + amount),
+    }))
+  }
+
+  function reviewOrder(event) {
+    event.preventDefault()
+    if (!items.length) return
+
+    const fields = new FormData(event.currentTarget)
+    const country = shippingCountries.find(entry => entry.code === fields.get('country'))
+    if (!country) return
+
+    navigate('/checkout', {
+      state: {
+        orderDraft: {
+          items,
+          internationalShipping: {
+            shopId,
+            shopName: shop.name,
+            countryCode: country.code,
+            countryName: country.name,
+            city: fields.get('city').trim(),
+            weight,
+          },
+        },
+        delivery: {
+          recipientName: fields.get('recipientName').trim(),
+          recipientPhone: fields.get('recipientPhone').trim(),
+          address: fields.get('address').trim(),
+        },
+      },
+    })
+  }
+
+  return (
+    <div dir="rtl" className="bg-(--color-background) py-8 text-(--color-text) md:py-12">
+      <div className="container">
+        <h1 className="font-heading text-3xl leading-tight md:text-5xl">الشحن الدولي</h1>
+        <p className="mb-7 mt-2 text-(--color-text-secondary)">
+          اختاروا منتجات المونة من متجر جدّة واحدة وحدّدوا وجهة الشحن.
+        </p>
+
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
+          <section aria-labelledby="shipping-items">
+            <label className="mb-5 grid max-w-sm gap-2">
+              متجر الجدّة
+              <select value={shopId} onChange={event => changeShop(event.target.value)} className={fieldClass}>
+                <option value="" disabled>اختاروا الجدّة</option>
+                {shippingShops.map(entry => (
+                  <option key={entry.id} value={entry.id}>{entry.name}</option>
+                ))}
+              </select>
+            </label>
+
+            <h2 id="shipping-items" className="mb-3 font-heading text-2xl">المنتجات المتاحة للشحن</h2>
+            {shop ? (
+              <div className="stagger-grid grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {shop.items.map(item => (
+                  <ShippingItemCard
+                    key={item.id}
+                    item={item}
+                    quantity={quantities[item.id] ?? 0}
+                    onChange={amount => changeQuantity(item.id, amount)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="rounded-lg border border-(--color-border-soft) p-5 text-(--color-text-secondary)">
+                اختاروا متجر الجدّة حتى تظهر منتجاته.
+              </p>
+            )}
+          </section>
+
+          <form onSubmit={reviewOrder} className="grid min-w-0 gap-4 rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) p-5">
+            <h2 className="font-heading text-2xl">بيانات الشحن</h2>
+
+            <label className="grid gap-1">
+              دولة الوجهة
+              <select name="country" required defaultValue="" className={fieldClass}>
+                <option value="" disabled>اختاروا الدولة</option>
+                {shippingCountries.map(country => (
+                  <option key={country.code} value={country.code}>{country.name}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="grid gap-1">
+              المدينة
+              <input name="city" required pattern=".*\S.*" autoComplete="address-level2" className={fieldClass} />
+            </label>
+
+            <label className="grid gap-1">
+              العنوان
+              <input name="address" required pattern=".*\S.*" autoComplete="street-address" className={fieldClass} />
+            </label>
+
+            <label className="grid gap-1">
+              اسم المستلم
+              <input name="recipientName" required pattern=".*\S.*" autoComplete="name" className={fieldClass} />
+            </label>
+
+            <label className="grid gap-1">
+              رقم هاتف المستلم
+              <input name="recipientPhone" type="tel" required pattern=".*\S.*" autoComplete="tel" dir="ltr" className={fieldClass} />
+            </label>
+
+            <div className="grid gap-2 border-t border-(--color-border-soft) pt-4">
+              <h2 className="font-heading text-xl">ملخّص الشحن</h2>
+              <p aria-live="polite">{itemCount} قطعة · {weight} غ</p>
+              <p className="text-sm text-(--color-text-secondary)">طريقة الشحن وتكلفته بانتظار عرض الشحن.</p>
+              <p className="text-sm text-(--color-text-secondary)">الجدة بترفق وصفة مكتوبة مع الطلب.</p>
+            </div>
+
+            <button type="submit" disabled={!itemCount} className="min-h-11 rounded-full bg-(--color-primary) px-4 text-(--color-on-primary) hover:bg-(--color-primary-dark) disabled:opacity-50">
+              متابعة لتأكيد الطلب
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  )
+}

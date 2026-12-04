@@ -73,7 +73,7 @@ export default function ProductsGrid({
           )}
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-x-(--space-4) gap-y-(--space-5) sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="stagger-grid grid grid-cols-1 gap-x-(--space-4) gap-y-(--space-5) sm:grid-cols-2 lg:grid-cols-3">
           {products.map((product) => (
             <li key={product.id} className="min-w-0">
               <ProductCard

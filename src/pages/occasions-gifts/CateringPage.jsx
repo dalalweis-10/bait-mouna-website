@@ -1,0 +1,187 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { cateringCategories, cateringItems } from './data/cateringItems'
+
+const occasionTypes = ['زفاف', 'تخرّج', 'عيد ميلاد', 'تجمّع عائلي', 'أخرى']
+
+const panelClass =
+  'rounded-(--radius-lg) border border-(--color-border) bg-(--color-surface) p-5'
+
+const fieldClass =
+  'min-h-11 w-full rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-2'
+
+const buttonClass =
+  'inline-flex min-h-11 items-center justify-center rounded-full bg-(--color-primary) px-4 text-(--color-on-primary) hover:bg-(--color-primary-dark)'
+
+export default function CateringPage() {
+  const navigate = useNavigate()
+  const [category, setCategory] = useState('all')
+  const [quantities, setQuantities] = useState({})
+  const [occasionType, setOccasionType] = useState('')
+  const [customType, setCustomType] = useState('')
+  const [eventDate, setEventDate] = useState('')
+
+  const visibleItems = cateringItems.filter(
+    (item) => category === 'all' || item.category === category,
+  )
+  const selectedItems = cateringItems.filter((item) => quantities[item.id] > 0)
+
+  function updateQuantity(id, change) {
+    setQuantities((current) => ({
+      ...current,
+      [id]: Math.max(0, (current[id] ?? 0) + change),
+    }))
+  }
+
+  return (
+    <div dir="rtl" className="bg-(--color-background) py-8 text-(--color-text) md:py-12">
+      <div className="container">
+        <Link to="/occasions" className="text-(--color-primary) underline">
+          المناسبات والهدايا
+        </Link>
+
+        <h1 className="mt-4 font-heading text-3xl md:text-5xl">طلبات المناسبات</h1>
+        <p className="mb-6 mt-2 text-(--color-text-secondary)">
+          اختاروا أصناف الضيافة وحدّدوا الكمية لكل صنف.
+        </p>
+
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <section aria-labelledby="catering-items-title">
+            <h2 id="catering-items-title" className="mb-3 font-heading text-2xl">
+              اختاروا أصناف الطلب
+            </h2>
+
+            <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="تصفية الأصناف">
+              {cateringCategories.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={category === id}
+                  onClick={() => setCategory(id)}
+                  className={category === id ? buttonClass : 'min-h-11 rounded-full border border-(--color-border) px-4'}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {visibleItems.map((item) => (
+                <article key={item.id} className={panelClass}>
+                  <h3 className="font-heading text-xl">{item.name}</h3>
+                  <p className="mb-3 text-(--color-text-secondary)">{item.unit}</p>
+
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      className={buttonClass}
+                      aria-label={`زيادة كمية ${item.name}`}
+                      onClick={() => updateQuantity(item.id, 1)}
+                    >
+                      +
+                    </button>
+                    <span aria-live="polite">{quantities[item.id] ?? 0}</span>
+                    <button
+                      type="button"
+                      disabled={!quantities[item.id]}
+                      aria-label={`تقليل كمية ${item.name}`}
+                      onClick={() => updateQuantity(item.id, -1)}
+                      className="min-h-11 min-w-11 rounded-full border border-(--color-border) disabled:opacity-40"
+                    >
+                      −
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <form
+            className={panelClass}
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (!selectedItems.length) return
+
+              navigate('/checkout', {
+                state: {
+                  orderDraft: {
+                    items: selectedItems.map((item) => ({
+                      ...item,
+                      quantity: quantities[item.id],
+                    })),
+                    occasion: {
+                      type: occasionType === 'أخرى' ? customType.trim() : occasionType,
+                      date: eventDate,
+                    },
+                  },
+                },
+              })
+            }}
+          >
+            <h2 className="mb-4 font-heading text-2xl">تفاصيل المناسبة</h2>
+
+            <label className="mb-3 grid gap-1">
+              نوع المناسبة
+              <select
+                required
+                className={fieldClass}
+                value={occasionType}
+                onChange={(event) => setOccasionType(event.target.value)}
+              >
+                <option value="" disabled>اختاروا نوع المناسبة</option>
+                {occasionTypes.map((type) => <option key={type}>{type}</option>)}
+              </select>
+            </label>
+
+            {occasionType === 'أخرى' && (
+              <label className="mb-3 grid gap-1">
+                اسم المناسبة
+                <input
+                  required
+                  pattern=".*\S.*"
+                  className={fieldClass}
+                  value={customType}
+                  onChange={(event) => setCustomType(event.target.value)}
+                />
+              </label>
+            )}
+
+            <label className="mb-5 grid gap-1">
+              تاريخ المناسبة
+              <input
+                required
+                type="date"
+                className={fieldClass}
+                value={eventDate}
+                onChange={(event) => setEventDate(event.target.value)}
+              />
+            </label>
+
+            <h2 className="border-t border-(--color-border) pt-4 font-heading text-xl">
+              الأصناف المختارة
+            </h2>
+            <div className="my-3" aria-live="polite">
+              {selectedItems.length ? (
+                <ul className="grid gap-2">
+                  {selectedItems.map((item) => (
+                    <li key={item.id} className="flex justify-between gap-3">
+                      <span>{item.name}</span>
+                      <span>{quantities[item.id]}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-(--color-text-secondary)">اختاروا صنف واحد على الأقل.</p>
+              )}
+            </div>
+
+            <button type="submit" disabled={!selectedItems.length} className={`${buttonClass} w-full disabled:opacity-40`}>
+              مراجعة الطلب
+            </button>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  )
+}

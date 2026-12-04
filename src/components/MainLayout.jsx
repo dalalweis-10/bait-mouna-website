@@ -1,3 +1,4 @@
+import BackButton from './common/BackButton'
 
 import { Outlet } from 'react-router-dom'
 import Header from './Header'
@@ -7,6 +8,7 @@ function MainLayout() {
   return (
     <>
       <Header />
+      <BackButton />
       <Outlet />
       <Footer />
     </>

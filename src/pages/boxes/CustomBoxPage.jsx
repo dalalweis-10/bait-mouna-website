@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import GiftFields from '../occasions-gifts/components/GiftFields/GiftFields'
 import { FiGift, FiPlus, FiShoppingBag, FiX } from 'react-icons/fi'
 import Button from '../../components/common/Button'
 import SearchField from '../../components/common/SearchField'
@@ -86,7 +88,7 @@ function ProductThumbnail({ item, className }) {
   )
 }
 
-function BoxSummary({ items, onRemove, onConfirm, message }) {
+function BoxSummary({ items, onRemove, onConfirm, message, giftFields, isGift }) {
   const total = items.reduce((sum, item) => sum + item.price, 0)
   const emptySlots = MAX_ITEMS - items.length
 
@@ -153,6 +155,8 @@ function BoxSummary({ items, onRemove, onConfirm, message }) {
         <p>اختر من منتجات المتجر لتظهر محتويات صندوقك هنا.</p>
       )}
 
+      {giftFields}
+
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-(--color-border-soft) pt-4">
         <p className="flex items-center gap-2">
           إجمالي الصندوق
@@ -167,7 +171,7 @@ function BoxSummary({ items, onRemove, onConfirm, message }) {
           className="inline-flex w-fit items-center gap-2 rounded-lg bg-(--color-primary) px-3 py-1.5 text-sm text-(--color-on-primary) disabled:cursor-not-allowed disabled:opacity-55"
         >
           <FiShoppingBag size={15} aria-hidden="true" />
-          أضف الصندوق إلى السلة
+          {isGift ? 'متابعة كهدية' : 'أضف الصندوق إلى السلة'}
         </Button>
       </div>
 
@@ -177,6 +181,43 @@ function BoxSummary({ items, onRemove, onConfirm, message }) {
 }
 
 export default function CustomBoxPage() {
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const [isGift, setIsGift] = useState(() => searchParams.get('gift') === '1')
+  const [gift, setGift] = useState({ packagingType: 'GIFT_BOX', cardMessage: '' })
+
+  function confirmBox() {
+    if (!items.length) return
+
+    if (!isGift) {
+      setMessage('تمت معاينة اختيارات الصندوق.')
+      return
+    }
+
+    if (!gift.cardMessage.trim()) {
+      setMessage('اكتبوا رسالة بطاقة الإهداء قبل المتابعة.')
+      return
+    }
+
+    navigate('/checkout', {
+      state: {
+        orderDraft: {
+          items: [{
+            id: 'custom-box',
+            name: 'صندوق هدية مخصّص',
+            quantity: 1,
+            unit: 'صندوق',
+            contents: items.map(({ id, name }) => ({ id, name })),
+          }],
+          customBox: {
+            shopId,
+            items: items.map(({ id }) => ({ id, quantity: 1 })),
+          },
+          giftOption: { ...gift, cardMessage: gift.cardMessage.trim() },
+        },
+      },
+    })
+  }
   const [shopId, setShopId] = useState(shops[0].id)
   const [category, setCategory] = useState(categories[0])
   const [search, setSearch] = useState('')
@@ -335,7 +376,22 @@ export default function CustomBoxPage() {
           items={items}
           onRemove={removeProduct}
           message={message}
-          onConfirm={() => setMessage('تمت معاينة اختيارات الصندوق.')}
+          onConfirm={confirmBox}
+          isGift={isGift}
+          giftFields={
+            <GiftFields
+              enabled={isGift}
+              onToggle={value => {
+                setIsGift(value)
+                setMessage('')
+              }}
+              value={gift}
+              onChange={value => {
+                setGift(value)
+                setMessage('')
+              }}
+            />
+          }
         />
       </div>
     </main>
