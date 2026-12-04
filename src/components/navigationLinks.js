@@ -1,4 +1,5 @@
 export const NAV_LINKS = [
+  { id: 'home', label: 'الرئيسية', to: '/' },
   { id: 'grandmothers', label: 'الجدات', to: '/grandmothers' },
   { id: 'boxes', label: 'الصناديق', to: '/products' },
   { id: 'subscriptions', label: 'الاشتراكات', to: '/subscriptions' },

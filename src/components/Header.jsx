@@ -20,25 +20,25 @@ export default function Header() {
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <header className="relative z-30 bg-(--color-secondary)">
+    <header className="relative z-30 border-b border-(--color-border-soft) bg-(--color-surface)">
       <div className="container flex h-[56px] items-stretch justify-between gap-4 md:h-[60px]">
         {/* يمين: الشعار */}
         <Link
           to="/"
           onClick={closeMenu}
           aria-label="الصفحة الرئيسية"
-          className="flex w-[64px] shrink-0 items-center justify-center bg-(--color-primary) font-heading text-[length:var(--font-label-2)] text-(--color-on-primary)"
+          className="flex w-20 shrink-0 items-center justify-start sm:w-24"
         >
-          LOGO
+          <img src={import.meta.env.BASE_URL + 'namlia-header-logo.png'} alt="" className="h-10 w-full object-contain object-right md:h-11" />
         </Link>
 
         {/* الوسط: الروابط */}
         <nav
-          className="hidden flex-1 items-center justify-center gap-6 lg:flex xl:gap-10"
+          className="hidden flex-1 items-center justify-center gap-4 lg:flex xl:gap-8"
           aria-label="التنقل الرئيسي"
         >
           {NAV_LINKS.map((item) => (
-            <NavLink key={item.id} to={item.to} className={linkClass}>
+            <NavLink key={item.id} to={item.to} end={item.to === '/'} className={linkClass}>
               {item.label}
             </NavLink>
           ))}
@@ -49,13 +49,13 @@ export default function Header() {
           <Link
             to={ORDERS_PATH}
             aria-label="طلباتي"
-            className="interactive-button flex h-9 w-9 items-center justify-center rounded-full text-(--color-icon-primary) hover:bg-white/40"
+            className="interactive-button flex h-9 w-9 items-center justify-center rounded-full text-(--color-icon-primary) hover:bg-(--color-surface-warm-2)"
           >
             <FiBox size={20} />
           </Link>
 
           <Link to="/profile" aria-label="الملف الشخصي" title="الملف الشخصي"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-(--color-icon-primary) hover:bg-white/40">
+            className="grid size-9 shrink-0 place-items-center rounded-full text-(--color-icon-primary) hover:bg-(--color-surface-warm-2)">
             <FiUser aria-hidden="true" size={19} />
           </Link>
           <Link
@@ -80,14 +80,14 @@ export default function Header() {
       {/* قائمة الموبايل والتابلت */}
       {menuOpen && (
         <nav
-          className="absolute inset-x-0 top-full bg-(--color-secondary) shadow-(--shadow-card) lg:hidden"
+          className="absolute inset-x-0 top-full bg-(--color-surface) shadow-(--shadow-card) lg:hidden"
           aria-label="قائمة الموبايل"
         >
           <div className="container flex flex-col pb-4">
             {NAV_LINKS.map((item) => (
               <NavLink
                 key={item.id}
-                to={item.to}
+                to={item.to} end={item.to === '/'}
                 onClick={closeMenu}
                 className={(state) => `py-3 ${linkClass(state)}`}
               >
