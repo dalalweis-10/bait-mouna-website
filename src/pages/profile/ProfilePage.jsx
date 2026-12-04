@@ -1,28 +1,58 @@
+import { avatarUrl } from '../../api/profileApi'
+import { useSession } from '../../hooks/useAuth'
+import { useProfile } from '../../hooks/useProfile'
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { FiCalendar, FiUser } from 'react-icons/fi'
 import Button from '../../components/common/Button'
 import ProfileBanner from './components/ProfileBanner'
 
-const demoProfile = {
-  fullName: 'ليلى الحمصي',
-  email: 'layla@example.com',
-  phone: '+963944123456',
+function getError(error) {
+  const message = error?.response?.data?.message
+  if (typeof message === 'string') return message
+  if (Array.isArray(message)) return message.join(' ')
+  return 'تعذّر إكمال الطلب. حاول مرة ثانية.'
 }
 const inputClass = 'mt-2 block min-h-12 w-full rounded-xl border border-(--color-border-soft) bg-(--color-input-bg) px-4 py-2 font-normal outline-none read-only:bg-(--color-surface-warm-2) focus:ring-2 focus:ring-(--color-primary)'
 const navClass = 'flex min-h-11 items-center gap-3 rounded-xl px-4 py-2 font-semibold'
 
 export default function ProfilePage() {
-  const [profile, setProfile] = useState(demoProfile)
-  const [draft, setDraft] = useState(demoProfile)
+  const session = useSession()
+  if (!session) return <Navigate to="/login" replace />
+  return <ConnectedProfile key={session.user.id} userId={session.user.id} />
+}
+
+function ConnectedProfile({ userId }) {
+  const { profile: query, save: update, avatar: upload } = useProfile(userId)
+  const profile = query.data
+  const [draft, setDraft] = useState(null)
   const [editing, setEditing] = useState(false)
-  const [avatar, setAvatar] = useState('')
+  const [notice, setNotice] = useState('')
   const [avatarError, setAvatarError] = useState('')
   const nameInput = useRef(null)
 
+  if (!profile && query.isPending) {
+    return <p className="container py-8" role="status">جارٍ تحميل ملفك الشخصي…</p>
+  }
+
+  if (!profile) {
+    return (
+      <div className="container py-8">
+        <p role="alert">{getError(query.error)}</p>
+        <Button onClick={() => query.refetch()} className="mt-4 rounded-lg bg-(--color-primary) px-4 py-2 text-white">
+          أعد المحاولة
+        </Button>
+      </div>
+    )
+  }
+
+  const busy = update.isPending || upload.isPending
+
   function startEditing() {
+    if (busy) return
+    setNotice('')
     if (!editing) {
-      setDraft(profile)
+      setDraft({ fullName: profile.fullName, phone: profile.phone ?? '' })
       setEditing(true)
     }
     requestAnimationFrame(() => nameInput.current?.focus())
@@ -31,33 +61,50 @@ export default function ProfilePage() {
   function previewAvatar(event) {
     const file = event.target.files?.[0]
     event.target.value = ''
-    if (!file) return
+    if (!file || busy) return
+    setNotice('')
+    setAvatarError('')
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
       setAvatarError('اختر صورة JPG أو PNG أو WebP بحجم ٢ ميغابايت أو أقل.')
       return
     }
 
-    const reader = new FileReader()
-    reader.onload = () => {
-      setAvatar(String(reader.result))
-      setAvatarError('')
-    }
-    reader.onerror = () => setAvatarError('تعذّرت معاينة الصورة. جرّب صورة ثانية.')
-    reader.readAsDataURL(file)
+    upload.mutate(file, {
+      onSuccess: () => setNotice('تم رفع الصورة.'),
+      onError: (error) => setAvatarError(getError(error)),
+    })
   }
 
   function save(event) {
     event.preventDefault()
-    if (!editing || !draft.fullName.trim()) return
-    setProfile({ ...draft, fullName: draft.fullName.trim(), phone: draft.phone.trim() })
-    setEditing(false)
+    if (!editing || busy) return
+
+    const fullName = draft.fullName.trim()
+    const phone = draft.phone.replace(/[ ()-]/g, '')
+    if (!fullName) return
+    if ((!phone && profile.phone) || (phone && !/^[+]?[0-9]{7,15}$/.test(phone))) {
+      setNotice('أدخل رقم هاتف صالحًا من ٧ إلى ١٥ رقمًا.')
+      return
+    }
+
+    setNotice('')
+    update.mutate({ fullName, ...(phone ? { phone } : {}) }, {
+      onSuccess: () => {
+        setEditing(false)
+        setNotice('تم حفظ التعديلات.')
+      },
+    })
   }
 
   const values = editing ? draft : profile
 
   return (
     <main dir="rtl">
-      <ProfileBanner profile={profile} avatar={avatar} onAvatar={previewAvatar} onEdit={startEditing} />
+      <ProfileBanner profile={profile} avatar={avatarUrl(profile.profile?.avatarUrl)} onAvatar={previewAvatar} onEdit={startEditing} />
+      {(notice || upload.isPending) && (
+        <p role="status" className="container pt-4">{upload.isPending ? 'جارٍ رفع الصورة…' : notice}</p>
+      )}
+      {update.isError && editing && <p role="alert" className="container pt-4 text-red-800">{getError(update.error)}</p>}
       {avatarError && <p role="alert" className="container pt-4 text-red-800">{avatarError}</p>}
 
       <div className="container grid max-w-5xl items-start gap-4 py-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-6 md:py-9">
@@ -79,7 +126,7 @@ export default function ProfilePage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block font-semibold sm:col-span-2">
                 الاسم الكامل
-                <input ref={nameInput} value={values.fullName} readOnly={!editing}
+                <input ref={nameInput} value={values.fullName} readOnly={!editing || busy}
                   className={inputClass} autoComplete="name" required maxLength={100} pattern=".*[^ ].*"
                   onChange={(event) => setDraft({ ...draft, fullName: event.target.value })} />
               </label>
@@ -89,8 +136,8 @@ export default function ProfilePage() {
               </label>
               <label className="block min-w-0 font-semibold">
                 رقم الهاتف
-                <input type="tel" dir="ltr" value={values.phone} readOnly={!editing}
-                  className={inputClass + ' text-right'} autoComplete="tel" pattern="[+]?[0-9]{7,15}"
+                <input type="tel" dir="ltr" value={values.phone ?? ''} readOnly={!editing || busy}
+                  className={inputClass + ' text-right'} autoComplete="tel"
                   title="٧ إلى ١٥ رقمًا، ويمكن أن يبدأ بـ +"
                   onChange={(event) => setDraft({ ...draft, phone: event.target.value })} />
               </label>
@@ -98,10 +145,10 @@ export default function ProfilePage() {
 
             {editing && (
               <div className="flex flex-wrap justify-end gap-3 border-t border-(--color-border-soft) pt-4">
-                <Button onClick={() => setEditing(false)} variant="outline"
+                <Button disabled={busy} onClick={() => { update.reset(); setNotice(''); setEditing(false) }} variant="outline"
                   className="min-h-11 rounded-xl border border-(--color-border-soft) px-4 py-2 hover:bg-(--color-surface-warm-2)">إلغاء</Button>
-                <Button type="submit"
-                  className="min-h-11 rounded-xl bg-(--color-primary) px-5 py-2 font-semibold text-white hover:bg-(--color-primary-dark)">احفظ التعديلات</Button>
+                <Button type="submit" disabled={busy}
+                  className="min-h-11 rounded-xl bg-(--color-primary) px-5 py-2 font-semibold text-white hover:bg-(--color-primary-dark)">{update.isPending ? 'جارٍ الحفظ…' : 'احفظ التعديلات'}</Button>
               </div>
             )}
           </form>

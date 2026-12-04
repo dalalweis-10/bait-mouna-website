@@ -1,3 +1,4 @@
+import { useLogout, useSession } from '../hooks/useAuth'
 import { NAV_LINKS } from './navigationLinks'
 import { FiUser } from 'react-icons/fi'
 import { useState } from 'react'
@@ -17,6 +18,8 @@ const linkClass = ({ isActive }) =>
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const session = useSession()
+  const logout = useLogout()
   const closeMenu = () => setMenuOpen(false)
 
   return (
@@ -58,12 +61,19 @@ export default function Header() {
             className="grid size-9 shrink-0 place-items-center rounded-full text-(--color-icon-primary) hover:bg-(--color-surface-warm-2)">
             <FiUser aria-hidden="true" size={19} />
           </Link>
-          <Link
-            to={LOGIN_PATH}
-            className="interactive-button whitespace-nowrap rounded-full bg-(--color-primary) px-5 py-2 text-[length:var(--font-caption)] text-(--color-on-primary) hover:bg-(--color-primary-dark)"
-          >
-            تسجيل الدخول
-          </Link>
+          {session ? (
+            <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending}
+              className="whitespace-nowrap rounded-full border border-(--color-primary) px-3 py-2 text-sm text-(--color-primary) hover:bg-(--color-surface-warm-2) disabled:opacity-70">
+              تسجيل الخروج
+            </button>
+          ) : (
+            <Link
+              to={LOGIN_PATH}
+              className="interactive-button whitespace-nowrap rounded-full bg-(--color-primary) px-5 py-2 text-[length:var(--font-caption)] text-(--color-on-primary) hover:bg-(--color-primary-dark)"
+            >
+              تسجيل الدخول
+            </Link>
+          )}
 
           <button
             type="button"

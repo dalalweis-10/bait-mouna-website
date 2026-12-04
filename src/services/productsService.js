@@ -1,4 +1,4 @@
-import axiosInstance from './api/axiosInstance'
+import axiosInstance from '../api/axiosInstance'
 
 // TODO (API): استبدل null بدالة ترجع مسار قائمة البوكسات الحقيقي. لم أخترع مساراً.
 // طالما هي null تعرض الصفحة بيانات التصميم المؤقتة.

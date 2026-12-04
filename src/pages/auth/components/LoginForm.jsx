@@ -1,14 +1,23 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import PasswordField from '../PasswordField'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// onSubmit({ email, password, remember }): مرّره من LoginPage عند ربط الـ API
-export default function LoginForm({ onSubmit, loading = false, serverError = '' }) {
-  const [values, setValues] = useState({ email: '', password: '', remember: false })
+const savedEmailKey = 'mouneh.website.rememberedEmail'
+
+function initialValues(initialEmail) {
+  let saved = ''
+  try {
+    saved = localStorage.getItem(savedEmailKey) ?? ''
+  } catch {
+    // Email autofill is optional.
+  }
+  return { email: initialEmail || saved, password: '', remember: Boolean(saved) }
+}
+
+export default function LoginForm({ initialEmail, onSubmit, loading = false, serverError = '' }) {
+  const [values, setValues] = useState(() => initialValues(initialEmail))
   const [errors, setErrors] = useState({})
-  const [notice, setNotice] = useState('')
 
   const setField = (field) => (value) => setValues((prev) => ({ ...prev, [field]: value }))
 
@@ -22,16 +31,19 @@ export default function LoginForm({ onSubmit, loading = false, serverError = '' 
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    if (loading) return
     const next = validate()
     setErrors(next)
-    setNotice('')
     if (Object.keys(next).length) return
 
-    if (!onSubmit) {
-      setNotice('تسجيل الدخول غير مفعّل بعد، بانتظار ربط الـ API.')
-      return
+    const email = values.email.trim()
+    try {
+      if (values.remember) localStorage.setItem(savedEmailKey, email)
+      else localStorage.removeItem(savedEmailKey)
+    } catch {
+      // Login still works if browser storage is blocked.
     }
-    onSubmit({ email: values.email.trim(), password: values.password, remember: values.remember })
+    onSubmit({ email, password: values.password })
   }
 
   return (
@@ -75,17 +87,13 @@ export default function LoginForm({ onSubmit, loading = false, serverError = '' 
             onChange={(e) => setField('remember')(e.target.checked)}
             className="size-4 accent-(--color-primary)"
           />
-          تذكرني
+          تذكّر بريدي الإلكتروني
         </label>
-        {/* TODO: Route /forgot-password غير موجود بعد */}
-        <Link to="/forgot-password" className="text-(--color-accent) hover:underline">
-          نسيت كلمة المرور؟
-        </Link>
       </div>
 
-      {(serverError || notice) && (
+      {serverError && (
         <p role="alert" className="text-[length:var(--font-caption)] text-(--color-accent)">
-          {serverError || notice}
+          {serverError}
         </p>
       )}
 

@@ -1,4 +1,4 @@
-import axiosInstance from './api/axiosInstance'
+import axiosInstance from '../api/axiosInstance'
 
 // TODO (API): لما يجهز الباك إند، استبدل null بدالة تستقبل id وترجع المسار الحقيقي.
 // لا أعرف المسار، ولم أخترعه. طالما هي null تعرض الصفحة بيانات التصميم المؤقتة.
