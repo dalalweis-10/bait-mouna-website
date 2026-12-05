@@ -1,6 +1,7 @@
+import { addCartItem } from '../../hooks/useCart'
 import { useGrandmothers } from '../../hooks/useGrandmothers'
 import useGrandmotherDetails from '../../hooks/useGrandmotherDetails'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import GiftFields from '../occasions-gifts/components/GiftFields/GiftFields'
 import { FiGift, FiPlus, FiShoppingBag, FiX } from 'react-icons/fi'
@@ -229,7 +230,29 @@ export default function CustomBoxPage() {
     if (!items.length) return
 
     if (!isGift) {
-      setMessage('تمت معاينة اختيارات الصندوق.')
+      const contents = items.map(({ id, name, size, quantity }) => ({
+        id, name, size, quantity,
+      }))
+      const selectionKey = JSON.stringify([
+        shopId,
+        contents.map(({ id, quantity }) => `${id}:${quantity}`).sort(),
+      ])
+
+      addCartItem({
+        id: `custom-box:${selectionKey}`,
+        type: 'custom-box',
+        name: 'صندوق مخصّص',
+        quantity: 1,
+        price: items.reduce((total, item) => total + item.price * item.quantity, 0),
+        currency: '$',
+        contents,
+        customBox: {
+          shopId,
+          items: contents.map(({ id, quantity }) => ({ itemId: id, quantity })),
+        },
+      })
+
+      navigate('/cart')
       return
     }
 
@@ -258,6 +281,8 @@ export default function CustomBoxPage() {
     })
   }
   const [shopId, setShopId] = useState('')
+  const shopChangeDialog = useRef(null)
+  const pendingShopId = useRef(null)
   const {
     data: shops,
     loading: shopsLoading,
@@ -297,8 +322,12 @@ export default function CustomBoxPage() {
     `${product.name} ${product.description ?? ''}`.includes(searchTerm),
   )
 
-  function changeShop(nextShopId) {
-    if (items.length && !window.confirm('تغيير المتجر سيفرغ الصندوق الحالي. متابعة؟')) {
+  function changeShop(nextShopId, confirmed = false) {
+    if (nextShopId === shopId) return
+
+    if (items.length && !confirmed) {
+      pendingShopId.current = nextShopId
+      shopChangeDialog.current.showModal()
       return
     }
 
@@ -336,6 +365,38 @@ export default function CustomBoxPage() {
 
   return (
     <main dir="rtl">
+      <dialog
+        ref={shopChangeDialog}
+        aria-labelledby="shop-change-title"
+        aria-describedby="shop-change-description"
+        onCancel={() => { pendingShopId.current = null }}
+        className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-(--radius-xl) border border-(--color-border-soft) bg-(--color-surface) p-5 text-start text-(--color-text-primary) shadow-(--shadow-card) backdrop:bg-(--color-text-primary)/50 sm:p-7"
+      >
+        <div className="mb-4 grid size-11 place-items-center rounded-full bg-(--color-surface-warm-2) text-(--color-primary)">
+          <FiShoppingBag size={21} aria-hidden="true" />
+        </div>
+        <h2 id="shop-change-title" className="font-heading text-2xl">تغيير متجر الجدّة؟</h2>
+        <p id="shop-change-description" className="mt-2 leading-relaxed text-(--color-text-secondary)">
+          إذا غيّرتوا المتجر، رح تنحذف المنتجات اللي ضفتوها للصندوق الحالي.
+        </p>
+        <div className="mt-6 grid gap-2 sm:grid-cols-2">
+          <Button variant="outline" onClick={() => {
+            pendingShopId.current = null
+            shopChangeDialog.current.close()
+          }}>
+            إلغاء
+          </Button>
+          <Button onClick={() => {
+            const nextShopId = pendingShopId.current
+            pendingShopId.current = null
+            shopChangeDialog.current.close()
+            if (nextShopId != null) changeShop(nextShopId, true)
+          }}>
+            تغيير المتجر
+          </Button>
+        </div>
+      </dialog>
+
       <section className="pt-7 sm:pt-10">
         <div className="container grid items-center gap-6 md:grid-cols-2 md:gap-10">
           <div className="grid gap-3">

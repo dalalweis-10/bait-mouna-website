@@ -1,11 +1,11 @@
 import { FiMinus, FiPackage, FiPlus } from 'react-icons/fi'
-import { getShippingItemImage } from '../../data/shippingItems'
+
 
 const stepClass =
   'grid size-11 shrink-0 place-items-center text-(--color-primary) hover:bg-(--color-background-alt) disabled:opacity-40'
 
 export default function ShippingItemCard({ item, quantity, onChange }) {
-  const image = getShippingItemImage(item.id)
+  const { image } = item
 
   return (
     <article className="min-w-0 overflow-hidden rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface)">
@@ -20,7 +20,7 @@ export default function ShippingItemCard({ item, quantity, onChange }) {
       <div className="grid gap-3 p-4">
         <div>
           <h3 className="font-heading text-xl">{item.name}</h3>
-          <p className="text-sm text-(--color-text-secondary)">{item.weight} غ للقطعة</p>
+          {item.description && <p className="text-sm text-(--color-text-secondary)">{item.description}</p>}
         </div>
 
         <div className="inline-flex w-fit items-center overflow-hidden rounded-lg border border-(--color-border-soft)">

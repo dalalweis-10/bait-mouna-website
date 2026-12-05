@@ -1,8 +1,9 @@
+import { addCartItem } from '../../hooks/useCart'
 import useProducts from '../../hooks/useProducts'
 import ProductOverview from './components/ProductReviews/ProductReviews'
 import ProductContents from './components/ProductContents/ProductContents'
 import RelatedProducts from './components/RelatedProducts/RelatedProducts'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import useProductDetails from '../../hooks/useProductDetails'
 
 const MAX_OTHER_BOXES = 3
@@ -29,7 +30,28 @@ const getBoxGrandMotherName = (box) => {
 }
 
 export default function BoxDetailsPage() {
+  const navigate = useNavigate()
   const { id } = useParams()
+
+  function addBoxToCart(box, quantity) {
+    const price = Number(box.price)
+
+    if (!box.available || box.price == null || !Number.isFinite(price)) return
+
+    addCartItem({
+      id: `box:${box.id}`,
+      boxId: box.id,
+      type: 'ready-box',
+      name: box.name,
+      price,
+      currency: box.currency,
+      quantity,
+      contents: box.contents ?? [],
+    })
+
+    navigate('/cart')
+  }
+
   const { data: box, isLoading, isError, error, refetch } = useProductDetails(id)
   const isNotFound = error?.response?.status === 404
 
@@ -63,7 +85,7 @@ export default function BoxDetailsPage() {
 
   return (
     <>
-      <ProductOverview key={product.id} product={product} />
+      <ProductOverview key={product.id} product={product} onAddToCart={addBoxToCart} />
       <ProductContents items={product.contents} />
       {grandMotherId != null && (
         <OtherBoxes

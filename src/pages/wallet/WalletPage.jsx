@@ -1,6 +1,10 @@
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { getWalletBalance } from '../../api/walletApi'
+import { useSession } from '../../hooks/useAuth'
 import { Link, useLocation } from 'react-router-dom'
 import OrderSummary from '../checkout/components/OrderSummary/OrderSummary'
+import WalletTransactions from './components/WalletTransactions'
 
 const quickAmounts = [25000, 50000, 100000]
 const formatAmount = (value) => `${Number(value).toLocaleString('en-US')} SYP`
@@ -12,7 +16,16 @@ const buttonClass =
   'min-h-11 w-full rounded-full bg-(--color-primary) px-5 text-(--color-on-primary) hover:bg-(--color-primary-dark) disabled:opacity-60'
 
 export default function WalletPage() {
-  const { state } = useLocation()
+  const { pathname, state } = useLocation()
+  const session = useSession()
+  const userId = session?.user.id
+  const wallet = useQuery({
+    queryKey: ['wallet-balance', userId],
+    queryFn: ({ signal }) => getWalletBalance(signal),
+    enabled: userId != null,
+    gcTime: 0,
+    retry: false,
+  })
   const draft = state?.orderDraft
   const hasOrder = Boolean(draft?.items?.length)
   const [amount, setAmount] = useState('')
@@ -43,8 +56,30 @@ export default function WalletPage() {
           <div className="grid gap-5">
             <section aria-labelledby="wallet-balance" className={cardClass}>
               <h2 id="wallet-balance" className="font-heading text-2xl">الرصيد الحالي</h2>
-              <p className="mt-2 text-(--color-text-secondary)">الرصيد غير متاح حاليًا.</p>
+              {!session ? (
+                <p className="mt-2 text-(--color-text-secondary)">
+                  <Link to="/login" className="underline">سجّلوا الدخول</Link> لعرض رصيد المحفظة.
+                </p>
+              ) : wallet.isPending ? (
+                <p role="status" className="mt-2 text-(--color-text-secondary)">جارٍ تحميل الرصيد…</p>
+              ) : wallet.isError ? (
+                <div className="mt-2 grid justify-items-start gap-2">
+                  <p role="alert">تعذّر تحميل الرصيد.</p>
+                  <button type="button" className="text-(--color-primary) underline"
+                    onClick={() => wallet.refetch()} disabled={wallet.isFetching}>
+                    إعادة المحاولة
+                  </button>
+                </div>
+              ) : (
+                <p className="mt-2 text-2xl font-bold text-(--color-primary)">
+                  <bdi dir="ltr">{formatAmount(wallet.data)}</bdi>
+                </p>
+              )}
             </section>
+
+            {session && pathname === '/wallet' && (
+              <WalletTransactions key={userId} userId={userId} cardClass={cardClass} formatAmount={formatAmount} />
+            )}
 
             <section aria-labelledby="wallet-top-up" className={cardClass}>
               <h2 id="wallet-top-up" className="mb-4 font-heading text-2xl">شحن المحفظة</h2>

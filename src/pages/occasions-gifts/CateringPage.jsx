@@ -1,6 +1,7 @@
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { cateringCategories, cateringItems } from './data/cateringItems'
+import { getCateringCatalog } from '../../api/occasionsGiftsApi'
 
 const occasionTypes = ['زفاف', 'تخرّج', 'عيد ميلاد', 'تجمّع عائلي', 'أخرى']
 
@@ -21,8 +22,18 @@ export default function CateringPage() {
   const [customType, setCustomType] = useState('')
   const [eventDate, setEventDate] = useState('')
 
+  const { data: cateringItems = [], isPending, isError, refetch } = useQuery({
+    queryKey: ['catering-catalog'],
+    queryFn: ({ signal }) => getCateringCatalog(signal),
+    retry: false,
+  })
+  const cateringCategories = new Map([
+    ['all', 'الكل'],
+    ...cateringItems.map(item => [item.category, item.categoryLabel]),
+  ])
+  const activeCategory = cateringCategories.has(category) ? category : 'all'
   const visibleItems = cateringItems.filter(
-    (item) => category === 'all' || item.category === category,
+    (item) => activeCategory === 'all' || item.category === activeCategory,
   )
   const selectedItems = cateringItems.filter((item) => quantities[item.id] > 0)
 
@@ -52,18 +63,27 @@ export default function CateringPage() {
             </h2>
 
             <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="تصفية الأصناف">
-              {cateringCategories.map(({ id, label }) => (
+              {Array.from(cateringCategories, ([id, label]) => (
                 <button
                   key={id}
                   type="button"
-                  aria-pressed={category === id}
+                  aria-pressed={activeCategory === id}
                   onClick={() => setCategory(id)}
-                  className={category === id ? buttonClass : 'min-h-11 rounded-full border border-(--color-border) px-4'}
+                  className={activeCategory === id ? buttonClass : 'min-h-11 rounded-full border border-(--color-border) px-4'}
                 >
                   {label}
                 </button>
               ))}
             </div>
+
+            {isPending && <p role="status">جارٍ تحميل الأصناف…</p>}
+            {isError && (
+              <div className="grid justify-items-start gap-2">
+                <p role="alert">تعذّر تحميل أصناف المناسبات.</p>
+                <button type="button" className={buttonClass} onClick={() => refetch()}>إعادة المحاولة</button>
+              </div>
+            )}
+            {!isPending && !isError && !cateringItems.length && <p>ما في أصناف متاحة حالياً.</p>}
 
             <div className="grid gap-3 sm:grid-cols-2">
               {visibleItems.map((item) => (

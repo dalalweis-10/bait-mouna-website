@@ -1,7 +1,9 @@
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ShippingItemCard from './components/ShippingItemCard/ShippingItemCard'
-import { shippingCountries, shippingShops } from './data/shippingItems'
+import { getShippingShops } from '../../api/internationalShippingApi'
+import { shippingCountries } from './data/shippingItems'
 
 const fieldClass =
   'min-h-11 w-full rounded-lg border border-(--color-border-soft) bg-(--color-surface) px-3 py-2'
@@ -11,12 +13,17 @@ export default function InternationalOrdersPage() {
   const [shopId, setShopId] = useState('')
   const [quantities, setQuantities] = useState({})
 
+  const { data: shippingShops = [], isPending, isError, refetch } = useQuery({
+    queryKey: ['international-shipping-shops'],
+    queryFn: ({ signal }) => getShippingShops(signal),
+    retry: false,
+  })
   const shop = shippingShops.find(entry => entry.id === shopId)
   const items = (shop?.items ?? [])
     .filter(item => quantities[item.id] > 0)
     .map(item => ({ ...item, quantity: quantities[item.id], unit: 'قطعة' }))
   const itemCount = items.reduce((total, item) => total + item.quantity, 0)
-  const weight = items.reduce((total, item) => total + item.weight * item.quantity, 0)
+
 
   function changeShop(nextShopId) {
     if (itemCount && !window.confirm('تغيير الجدّة رح يفرّغ الأصناف المختارة. متابعة؟')) return
@@ -50,7 +57,7 @@ export default function InternationalOrdersPage() {
             countryCode: country.code,
             countryName: country.name,
             city: fields.get('city').trim(),
-            weight,
+
           },
         },
         delivery: {
@@ -74,7 +81,7 @@ export default function InternationalOrdersPage() {
           <section aria-labelledby="shipping-items">
             <label className="mb-5 grid max-w-sm gap-2">
               متجر الجدّة
-              <select value={shopId} onChange={event => changeShop(event.target.value)} className={fieldClass}>
+              <select value={shopId} onChange={event => changeShop(event.target.value)} disabled={!shippingShops.length} className={fieldClass}>
                 <option value="" disabled>اختاروا الجدّة</option>
                 {shippingShops.map(entry => (
                   <option key={entry.id} value={entry.id}>{entry.name}</option>
@@ -83,7 +90,16 @@ export default function InternationalOrdersPage() {
             </label>
 
             <h2 id="shipping-items" className="mb-3 font-heading text-2xl">المنتجات المتاحة للشحن</h2>
-            {shop ? (
+            {isPending ? (
+              <p role="status">جارٍ تحميل المنتجات المتاحة للشحن…</p>
+            ) : isError ? (
+              <div className="grid justify-items-start gap-2">
+                <p role="alert">تعذّر تحميل منتجات الشحن.</p>
+                <button type="button" className="text-(--color-primary) underline" onClick={() => refetch()}>إعادة المحاولة</button>
+              </div>
+            ) : !shippingShops.length ? (
+              <p>ما في منتجات متاحة للشحن حالياً.</p>
+            ) : shop ? (
               <div className="stagger-grid grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {shop.items.map(item => (
                   <ShippingItemCard
@@ -136,7 +152,7 @@ export default function InternationalOrdersPage() {
 
             <div className="grid gap-2 border-t border-(--color-border-soft) pt-4">
               <h2 className="font-heading text-xl">ملخّص الشحن</h2>
-              <p aria-live="polite">{itemCount} قطعة · {weight} غ</p>
+              <p aria-live="polite">{itemCount} قطعة</p>
               <p className="text-sm text-(--color-text-secondary)">طريقة الشحن وتكلفته بانتظار عرض الشحن.</p>
               <p className="text-sm text-(--color-text-secondary)">الجدة بترفق وصفة مكتوبة مع الطلب.</p>
             </div>

@@ -56,7 +56,7 @@ export default function CheckoutPage() {
             <section className="mb-5 rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) p-5">
               <h2 className="mb-2 font-heading text-2xl">الشحن الدولي</h2>
               <p>{draft.internationalShipping.countryName} · {draft.internationalShipping.city}</p>
-              <p>{draft.internationalShipping.shopName} · {draft.internationalShipping.weight} غ</p>
+              <p>{draft.internationalShipping.shopName}{draft.internationalShipping.weight != null && ` · ${draft.internationalShipping.weight} غ`}</p>
               <p className="mt-2 text-sm text-(--color-text-secondary)">
                 طريقة الشحن وتكلفته بانتظار عرض الشحن.
               </p>
