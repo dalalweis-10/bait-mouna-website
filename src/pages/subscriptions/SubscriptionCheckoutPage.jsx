@@ -1,59 +1,123 @@
-import { FiCreditCard } from 'react-icons/fi'
-import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { useRef, useState } from 'react'
+import { Navigate } from 'react-router-dom'
+import { useSession } from '../../hooks/useAuth'
+import { useCreateSubscription, useSubscriptionAddresses } from '../../hooks/useSubscriptions'
 import Button from '../../components/common/Button'
+import SubscriptionAddress from './components/SubscriptionAddress'
 import SubscriptionFrame from './components/SubscriptionFrame'
 import Schedule from './components/SubscriptionSchedule'
-import { price, pricing, total } from './subscriptionData'
+import { earliestSubscriptionDate, subscriptionPrice, total } from './subscriptionData'
 
-export default function SubscriptionCheckoutPage({ base, planId, days, demo, payment }) {
-  const navigate = useNavigate()
-  const [error, setError] = useState('')
-  if (days.some((day) => !total(day.items))) return <Navigate to={base + '/meals'} replace />
+export default function SubscriptionCheckoutPage({ base, datesShifted, days, catalog, payment, planId, onSaved }) {
+  const session = useSession()
+  const [paymentTarget, setPaymentTarget] = useState(null)
+  const create = useCreateSubscription(session?.user.id)
+  const { addresses, addAddress } = useSubscriptionAddresses(session?.user.id)
+  const [addressChoice, setAddressChoice] = useState(null)
+  const submitting = useRef(false)
+  const [unverified, setUnverified] = useState(false)
+  const [datesExpired, setDatesExpired] = useState(false)
+  const serverMessage = create.error?.response?.data?.message
+  const needsNewDates = datesExpired || [serverMessage].flat().some(message =>
+    typeof message === 'string' && /at least 24 hours in the future/i.test(message))
 
-  const { subtotal, discount, due } = pricing(days)
-  const balance = demo.state.balance
+  const currentChoice = addressChoice?.userId === session?.user.id ? addressChoice : null
+  const panel = currentChoice?.panel ?? null
+  const savedAddresses = (addresses.data ?? []).filter(({ id }) =>
+    Number.isInteger(id) && id > 0 && id <= 2147483647)
+  const selectedAddress = savedAddresses.find(address => address.id === currentChoice?.id)
+    ?? savedAddresses.find(address => address.isDefault)
+    ?? (savedAddresses.length === 1 ? savedAddresses[0] : null)
+  const addressReady = addresses.isSuccess && selectedAddress && !panel && !addAddress.isPending
 
-  function confirm() {
-    const result = demo.confirm(planId)
-    if (result.error) setError(result.error)
-    else navigate('/subscriptions/mine/' + result.id + '/confirmation', { replace: true })
+  if (paymentTarget) return <Navigate to={paymentTarget} replace />
+
+  if (payment || days.some(day => !Object.keys(day.items).length)) {
+    return <Navigate to={base + (payment ? '/cart' : '/meals')} replace />
   }
 
+  function setAddressPanel(nextPanel) {
+    setAddressChoice({ userId: session.user.id, id: currentChoice?.id, panel: nextPanel })
+  }
+
+  function selectAddress(id) {
+    setAddressChoice({ userId: session.user.id, id, panel: null })
+  }
+
+  function save() {
+    if (!session || !addressReady || submitting.current || unverified) return
+    if (days.some(day => day.date < earliestSubscriptionDate())) {
+      setDatesExpired(true)
+      return
+    }
+    submitting.current = true
+    create.mutate({
+      planType: planId === 'week' ? 'WEEKLY' : 'MONTHLY',
+      addressId: selectedAddress.id,
+      days: days.map(({ date, items }) => ({
+        date,
+        items: Object.entries(items).map(([id, quantity]) => ({ itemId: Number(id), quantity })),
+      })),
+    }, {
+      onSuccess: (result) => {
+        const id = String((result?.data ?? result)?.id ?? '')
+        if (!/^[1-9][0-9]*$/.test(id)) {
+          setUnverified(true)
+          return
+        }
+        setPaymentTarget('/wallet?subscriptionId=' + id)
+        onSaved()
+      },
+      onSettled: () => { submitting.current = false },
+    })
+  }
+
+  const subtotal = days.reduce((sum, day) => sum + total(day.items, catalog), 0)
+  const discount = Math.round(subtotal / 10)
+
   return (
-    <SubscriptionFrame title={payment ? 'الدفع من المحفظة' : 'سلّة الاشتراك'} back={base + (payment ? '/cart' : '/meals')} error={error}>
+    <SubscriptionFrame title="سلّة الاشتراك" back={base + '/meals'}>
       <div className="grid gap-5 lg:grid-cols-[1fr_21rem]">
-        <section className="self-start rounded-xl border border-(--color-border-soft) bg-(--color-surface) p-5">
-          {payment
-            ? <div className="grid gap-4">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-(--color-primary)/10 text-(--color-primary)">
-                    <FiCreditCard aria-hidden="true" size={21} />
-                  </span>
-                  <h2 className="text-xl font-bold">المحفظة التجريبية</h2>
-                </div>
-                <div className="rounded-xl bg-(--color-surface-warm-2) p-4">
-                  <p className="text-sm">الرصيد المتاح</p>
-                  <p className="mt-1 text-2xl font-bold text-(--color-primary-dark)">{price(balance)}</p>
-                </div>
-                <dl className="grid gap-2">
-                  <div className="flex justify-between gap-3"><dt>المبلغ الذي سيُخصم</dt><dd className="font-semibold">{price(due)}</dd></div>
-                  {balance >= due && (
-                    <div className="flex justify-between gap-3 border-t border-(--color-border-soft) pt-3"><dt>الرصيد بعد الدفع</dt><dd className="font-semibold">{price(balance - due)}</dd></div>
-                  )}
-                </dl>
-              </div>
-            : <Schedule days={days} editLink={(_, index) => base + '/meals?day=' + index} />}
+        <section className="rounded-xl border border-(--color-border-soft) bg-(--color-surface) p-5">
+          {datesShifted && (
+            <p role="status" className="mb-4 text-sm">
+              حُدّث موعد البداية ليفصل بين اليوم الأول والآن ٢٤ ساعة على الأقل. راجع التواريخ الجديدة أدناه.
+            </p>
+          )}
+          <Schedule days={days} catalog={catalog} formatPrice={subscriptionPrice}
+            editLink={(_, index) => base + '/meals?day=' + index} />
         </section>
         <section className="grid self-start gap-3 rounded-xl border border-(--color-border-soft) bg-(--color-surface) p-5">
           <h2 className="text-xl">ملخّص الاشتراك</h2>
-          <p>مجموع الطبخات {price(subtotal)}</p>
-          <p>حسم ١٠٪ {price(discount)}</p>
-          <p className="border-t border-(--color-border-soft) pt-3 font-bold">المبلغ المستحق {price(due)}</p>
-          {payment && due > balance && <p role="alert" className="text-red-800">رصيد المحفظة غير كافٍ.</p>}
-          {payment
-            ? <Button disabled={due > balance} onClick={confirm}>ادفع وأكّد الاشتراك</Button>
-            : <Button to={base + '/payment'}>تابع إلى المحفظة</Button>}
+          <dl className="grid gap-2">
+            <div className="flex justify-between gap-3"><dt>مجموع الطبخات</dt><dd><bdi>{subscriptionPrice(subtotal)}</bdi></dd></div>
+            <div className="flex justify-between gap-3"><dt>حسم ١٠٪</dt><dd><bdi>{subscriptionPrice(discount)}</bdi></dd></div>
+            <div className="flex justify-between gap-3 font-bold"><dt>المبلغ التقديري</dt><dd><bdi>{subscriptionPrice(subtotal - discount)}</bdi></dd></div>
+          </dl>
+
+          {session && <SubscriptionAddress key={session.user.id} addresses={addresses}
+            addAddress={addAddress} rows={savedAddresses} selected={selectedAddress}
+            panel={panel} setPanel={setAddressPanel} onSelect={selectAddress}
+            disabled={create.isPending || unverified} />}
+
+          {session ? (
+            <Button onClick={save} disabled={create.isPending || unverified || !addressReady || needsNewDates}>
+              {create.isPending ? 'جارٍ حفظ الاشتراك…' : 'تابع إلى المحفظة'}
+            </Button>
+          ) : <Button to="/login">سجّل الدخول لحفظ الاشتراك</Button>}
+
+          {needsNewDates && (
+            <>
+              <p role="alert">يجب أن يبدأ الاشتراك بعد ٢٤ ساعة على الأقل. راجع الجدول بعد تحديث التواريخ.</p>
+              <Button variant="outline" to={base + '/meals'}>راجع مواعيد الطبخات</Button>
+            </>
+          )}
+          {create.isError && !needsNewDates && <p role="alert">
+            {(typeof create.error.response?.data?.message === 'string' && create.error.response.data.message) || 'تعذّر حفظ الاشتراك. راجع قائمة اشتراكاتك قبل إعادة المحاولة.'}
+          </p>}
+          {unverified && <p role="status">راجع «اشتراكاتي» للتحقق من حفظ الاشتراك قبل إعادة المحاولة.</p>}
+          {(unverified || (create.isError && !needsNewDates)) && <Button to="/subscriptions/mine" variant="outline">عرض اشتراكاتي</Button>}
+          <p className="text-sm">سيُعرض مبلغ الدفع في صفحة المحفظة.</p>
         </section>
       </div>
     </SubscriptionFrame>

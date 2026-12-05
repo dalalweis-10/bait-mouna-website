@@ -1,3 +1,7 @@
+import SubscriptionWalletPage from './SubscriptionWalletPage'
+import { useSubscriptionMeals } from '../../hooks/useSubscriptions'
+import Button from '../../components/common/Button'
+import SubscriptionFrame from './components/SubscriptionFrame'
 import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import SubscriptionsPage from './SubscriptionsPage'
 import SubscriptionMealsPage from './SubscriptionMealsPage'
@@ -7,18 +11,47 @@ import AccountSubscriptionPage from './AccountSubscriptionPage'
 import SubscriptionDetailsPage from './SubscriptionDetailsPage'
 import SubscriptionEditPage from './SubscriptionEditPage'
 import useSubscriptionDemo from './useSubscriptionDemo'
-import { dateFromToday, makeDays, plans } from './subscriptionData'
+import { earliestSubscriptionDate, makeDays, plans } from './subscriptionData'
 
 function PlanRoute({ demo, step }) {
   const { planId } = useParams()
   if (!Object.hasOwn(plans, planId)) return <Navigate to="/subscriptions" replace />
+  return <CatalogPlan key={planId} demo={demo} step={step} planId={planId} />
+}
+
+function CatalogPlan({ demo, step, planId }) {
+  const query = useSubscriptionMeals()
   const plan = plans[planId]
-  const draft = demo.state.drafts[planId]
-  const days = draft?.[0]?.date > dateFromToday() ? draft : makeDays(plan.days)
   const base = '/subscriptions/' + planId
+
+  if (query.isPending || query.isError || !query.data.length) {
+    return <SubscriptionFrame title={plan.title}>
+      {query.isPending && <p role="status">جارٍ تحميل الطبخات…</p>}
+      {query.isError && <>
+        <p role="alert">تعذّر تحميل الطبخات.</p>
+        <Button onClick={() => query.refetch()}>أعد المحاولة</Button>
+      </>}
+      {query.isSuccess && <p>لا توجد طبخات متاحة للاشتراك حاليًا.</p>}
+    </SubscriptionFrame>
+  }
+
+  const catalog = query.data
+  const draftKey = 'catalog-' + planId
+  const draft = demo.state.drafts[draftKey]
+  const firstDate = earliestSubscriptionDate()
+  const datesShifted = Boolean(draft?.length && draft.some(day => day.date < firstDate))
+  const saved = datesShifted
+    ? makeDays(plan.days, firstDate).map((day, index) => ({ ...day, items: draft[index]?.items ?? {} }))
+    : draft?.length ? draft : makeDays(plan.days, firstDate)
+  const days = saved.map(day => ({
+    ...day,
+    items: Object.fromEntries(catalog.filter(meal => day.items[meal.id] > 0)
+      .map(meal => [meal.id, Math.min(day.items[meal.id], meal.limit)])),
+  }))
+
   return step === 'meals'
-    ? <SubscriptionMealsPage key={planId} base={base} plan={plan} days={days} onSave={(next) => demo.saveDraft(planId, next)} />
-    : <SubscriptionCheckoutPage key={planId + step} base={base} planId={planId} days={days} demo={demo} payment={step === 'payment'} />
+    ? <SubscriptionMealsPage base={base} plan={plan} days={days} catalog={catalog} onSave={next => demo.saveDraft(draftKey, next)} />
+    : <SubscriptionCheckoutPage base={base} datesShifted={datesShifted} days={days} catalog={catalog} planId={planId} onSaved={() => demo.saveDraft(draftKey, [])} payment={step === 'payment'} />
 }
 
 function SavedRoute({ demo, step }) {
@@ -55,6 +88,7 @@ export default function SubscriptionRoutes() {
         <Route path=":planId/payment" element={<PlanRoute demo={demo} step="payment" />} />
         <Route path="mine" element={<MySubscriptionsPage />} />
         <Route path="mine/:id" element={<SavedRoute demo={demo} />} />
+        <Route path="mine/:id/payment" element={<SubscriptionWalletPage />} />
         <Route path="mine/:id/confirmation" element={<SavedRoute demo={demo} step="confirmation" />} />
         <Route path="mine/:id/edit/:date" element={<SavedRoute demo={demo} step="edit" />} />
         <Route path="*" element={<Navigate to="/subscriptions" replace />} />

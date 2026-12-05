@@ -1,3 +1,4 @@
+import { FiCreditCard } from 'react-icons/fi'
 import { avatarUrl } from '../../api/profileApi'
 import { useSession } from '../../hooks/useAuth'
 import { useProfile } from '../../hooks/useProfile'
@@ -114,6 +115,9 @@ function ConnectedProfile({ userId }) {
           </span>
           <Link to="/subscriptions/mine" className={navClass + ' bg-(--color-surface-warm-2) text-(--color-primary-dark) transition-colors hover:bg-(--color-secondary)/45'}>
             <FiCalendar aria-hidden="true" /> اشتراكاتي
+          </Link>
+          <Link to="/wallet" className={navClass + ' bg-(--color-surface-warm-2) text-(--color-primary-dark) hover:bg-(--color-secondary)/45'}>
+            <FiCreditCard aria-hidden="true" /> محفظتي
           </Link>
         </nav>
 
