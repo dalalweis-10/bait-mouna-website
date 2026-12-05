@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
-import { getSubscription, getSubscriptions } from '../api/subscriptionsApi'
+import { createSubscriptionAddress, getSubscriptionAddresses } from '../api/subscriptionsApi'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { confirmSubscription, getSubscriptionWallet, createSubscription, getSubscription, getSubscriptionMeals, getSubscriptions } from '../api/subscriptionsApi'
 
 export function useSubscriptions(userId, page) {
   return useQuery({
@@ -33,4 +34,63 @@ export function useSubscription(userId, id) {
     gcTime: 0,
     retry: false,
   })
+}
+
+
+export function useSubscriptionMeals() {
+  return useQuery({
+    queryKey: ['subscriptions', 'meal-catalog'],
+    queryFn: ({ signal }) => getSubscriptionMeals(signal),
+    retry: false,
+  })
+}
+
+
+export function useCreateSubscription(userId) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: createSubscription,
+    retry: false,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['subscriptions', userId, 'list'] }),
+  })
+}
+
+
+export function useSubscriptionWallet(userId) {
+  return useQuery({
+    queryKey: ['wallet', userId],
+    queryFn: ({ signal }) => getSubscriptionWallet(signal),
+    retry: false,
+    gcTime: 0,
+  })
+}
+
+export function useConfirmSubscription(userId, id) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => confirmSubscription(id),
+    retry: false,
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: ['subscriptions', userId] })
+      client.invalidateQueries({ queryKey: ['wallet', userId] })
+    },
+  })
+}
+
+export function useSubscriptionAddresses(userId) {
+  const client = useQueryClient()
+  const queryKey = ['subscription-addresses', userId]
+  const addresses = useQuery({
+    queryKey,
+    queryFn: ({ signal }) => getSubscriptionAddresses(signal),
+    enabled: Boolean(userId),
+    gcTime: 0,
+    retry: false,
+  })
+  const addAddress = useMutation({
+    mutationFn: createSubscriptionAddress,
+    retry: false,
+    onSuccess: () => client.invalidateQueries({ queryKey, exact: true }),
+  })
+  return { addresses, addAddress }
 }

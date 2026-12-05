@@ -30,12 +30,26 @@ export function dateFromToday(offset = 0) {
   return local.toISOString().slice(0, 10)
 }
 
-export function makeDays(length) {
-  return Array.from({ length }, (_, index) => ({ date: dateFromToday(index + 1), items: {} }))
+const dayInMs = 86_400_000
+
+export function earliestSubscriptionDate(now = Date.now()) {
+  const cutoff = now + dayInMs
+  return new Date(Math.ceil(cutoff / dayInMs) * dayInMs).toISOString().slice(0, 10)
 }
 
-export function total(items) {
-  return meals.reduce((sum, meal) => sum + meal.price * (items[meal.id] ?? 0), 0)
+export function makeDays(length, firstDate = earliestSubscriptionDate()) {
+  const start = Date.parse(firstDate)
+  return Array.from({ length }, (_, index) => ({
+    date: new Date(start + index * dayInMs).toISOString().slice(0, 10),
+    items: {},
+  }))
+}
+
+const syp = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
+export const subscriptionPrice = (amount) => syp.format(amount / 100) + ' SYP'
+
+export function total(items, catalog = meals) {
+  return catalog.reduce((sum, meal) => sum + meal.price * (items[meal.id] ?? 0), 0)
 }
 
 export function pricing(days) {

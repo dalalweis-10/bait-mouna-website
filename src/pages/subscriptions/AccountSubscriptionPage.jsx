@@ -29,6 +29,7 @@ function AccountSubscription({ userId, id }) {
         <section className="grid max-w-3xl gap-3 rounded-xl border border-(--color-border-soft) bg-(--color-surface) p-5">
           <p>رقم الاشتراك <bdi>{data.id}</bdi></p>
           {data.status && <p>الحالة: {subscriptionStatus(data.status)}</p>}
+          {data.status === 'PENDING' && <Button to={'/wallet?subscriptionId=' + id}>تابع إلى المحفظة</Button>}
           {days.length > 0 && (
             <>
               <h2 className="text-xl">جدول الطبخات</h2>
