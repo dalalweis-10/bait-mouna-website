@@ -13,7 +13,6 @@ export default function ProductsToolbar({
       className="container mt-(--space-8)"
       aria-label="البحث والتصنيفات"
     >
-      {/* البحث */}
       <div className="flex justify-start">
         <div className="w-full max-w-[560px]">
           <SearchField
@@ -26,7 +25,6 @@ export default function ProductsToolbar({
         </div>
       </div>
 
-      {/* التصنيفات */}
       {categories.length > 0 && (
         <div
           role="group"

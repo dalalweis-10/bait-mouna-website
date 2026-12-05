@@ -57,7 +57,7 @@ function mapGrandmother({ id, fullName, profile, _count }) {
   return {
     id,
     name: fullName,
-    bio: profile?.caption ?? '',
+    bio: profile?.bio ?? '',
     image: profile?.avatarUrl
       ? new URL(profile.avatarUrl, grandmothersListUrl).href
       : null,

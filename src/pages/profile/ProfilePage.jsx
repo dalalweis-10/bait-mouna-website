@@ -4,7 +4,7 @@ import { useSession } from '../../hooks/useAuth'
 import { useProfile } from '../../hooks/useProfile'
 import { useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { FiCalendar, FiUser } from 'react-icons/fi'
+import { FiCalendar, FiShoppingBag, FiUser } from 'react-icons/fi'
 import Button from '../../components/common/Button'
 import ProfileBanner from './components/ProfileBanner'
 
@@ -115,6 +115,12 @@ function ConnectedProfile({ userId }) {
           </span>
           <Link to="/subscriptions/mine" className={navClass + ' bg-(--color-surface-warm-2) text-(--color-primary-dark) transition-colors hover:bg-(--color-secondary)/45'}>
             <FiCalendar aria-hidden="true" /> اشتراكاتي
+          </Link>
+          <Link to="/orders" className={navClass + ' bg-(--color-surface-warm-2) text-(--color-primary-dark) hover:bg-(--color-secondary)/45'}>
+            <FiShoppingBag aria-hidden="true" /> طلباتي
+          </Link>
+          <Link to="/occasions/requests" className={navClass + ' bg-(--color-surface-warm-2) text-(--color-primary-dark) hover:bg-(--color-secondary)/45'}>
+            <FiCalendar aria-hidden="true" /> طلبات المناسبات
           </Link>
           <Link to="/wallet" className={navClass + ' bg-(--color-surface-warm-2) text-(--color-primary-dark) hover:bg-(--color-secondary)/45'}>
             <FiCreditCard aria-hidden="true" /> محفظتي

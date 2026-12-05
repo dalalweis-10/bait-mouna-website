@@ -19,7 +19,6 @@ export default function ProductsGrid({
       className="container section"
       aria-labelledby="products-title"
     >
-      {/* عنوان القسم وعدد المنتجات */}
       <header className="mb-(--space-4) flex items-center justify-between gap-3">
         <h2
           id="products-title"

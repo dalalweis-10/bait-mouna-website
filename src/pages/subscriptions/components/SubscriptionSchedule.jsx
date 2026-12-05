@@ -1,7 +1,7 @@
 import Button from '../../../components/common/Button'
-import { dayLabel, meals, price, total } from '../subscriptionData'
+import { dayLabel, total } from '../subscriptionData'
 
-export default function SubscriptionSchedule({ days, editLink, catalog = meals, formatPrice = price }) {
+export default function SubscriptionSchedule({ days, editLink, catalog, formatPrice }) {
   return (
     <ul className="divide-y divide-(--color-border-soft)">
       {days.map(({ date, items }, index) => {

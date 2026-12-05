@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ShippingItemCard from './components/ShippingItemCard/ShippingItemCard'
-import { getShippingShops } from '../../api/internationalShippingApi'
+import { formatShippingPhone, getShippingShops, shippingPhonePrefixes } from '../../api/internationalShippingApi'
 import { shippingCountries } from './data/shippingItems'
 
 const fieldClass =
@@ -12,6 +12,9 @@ export default function InternationalOrdersPage() {
   const navigate = useNavigate()
   const [shopId, setShopId] = useState('')
   const [quantities, setQuantities] = useState({})
+  const [countryCode, setCountryCode] = useState('')
+  const [phoneError, setPhoneError] = useState('')
+  const phonePrefix = shippingPhonePrefixes[countryCode]
 
   const { data: shippingShops = [], isPending, isError, refetch } = useQuery({
     queryKey: ['international-shipping-shops'],
@@ -46,6 +49,12 @@ export default function InternationalOrdersPage() {
     const fields = new FormData(event.currentTarget)
     const country = shippingCountries.find(entry => entry.code === fields.get('country'))
     if (!country) return
+    const recipientPhone = formatShippingPhone(fields.get('recipientPhone'), country.code)
+    if (!recipientPhone) {
+      setPhoneError('اكتبوا رقم مستلم صالح برمز دولة الوجهة.')
+      return
+    }
+    setPhoneError('')
 
     navigate('/checkout', {
       state: {
@@ -62,7 +71,7 @@ export default function InternationalOrdersPage() {
         },
         delivery: {
           recipientName: fields.get('recipientName').trim(),
-          recipientPhone: fields.get('recipientPhone').trim(),
+          recipientPhone,
           address: fields.get('address').trim(),
         },
       },
@@ -122,7 +131,7 @@ export default function InternationalOrdersPage() {
 
             <label className="grid gap-1">
               دولة الوجهة
-              <select name="country" required defaultValue="" className={fieldClass}>
+              <select name="country" required value={countryCode} onChange={event => { setCountryCode(event.target.value); setPhoneError('') }} className={fieldClass}>
                 <option value="" disabled>اختاروا الدولة</option>
                 {shippingCountries.map(country => (
                   <option key={country.code} value={country.code}>{country.name}</option>
@@ -147,13 +156,18 @@ export default function InternationalOrdersPage() {
 
             <label className="grid gap-1">
               رقم هاتف المستلم
-              <input name="recipientPhone" type="tel" required pattern=".*\S.*" autoComplete="tel" dir="ltr" className={fieldClass} />
+              <div dir="ltr" className="flex items-center gap-2">
+                {phonePrefix && <span className="shrink-0 rounded-lg bg-(--color-surface-warm-2) px-3 py-2 font-semibold">{phonePrefix}</span>}
+                <input name="recipientPhone" type="tel" required autoComplete="tel-national"
+                  className={fieldClass} onChange={() => setPhoneError('')} />
+              </div>
+              {phoneError && <span role="alert" className="text-sm">{phoneError}</span>}
             </label>
 
             <div className="grid gap-2 border-t border-(--color-border-soft) pt-4">
               <h2 className="font-heading text-xl">ملخّص الشحن</h2>
               <p aria-live="polite">{itemCount} قطعة</p>
-              <p className="text-sm text-(--color-text-secondary)">طريقة الشحن وتكلفته بانتظار عرض الشحن.</p>
+              <p className="text-sm text-(--color-text-secondary)">بتراجعوا تفاصيل الوجهة والأصناف قبل تأكيد الطلب.</p>
               <p className="text-sm text-(--color-text-secondary)">الجدة بترفق وصفة مكتوبة مع الطلب.</p>
             </div>
 

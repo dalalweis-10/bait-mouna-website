@@ -9,7 +9,7 @@ const formatAmount = amount => formatter.format(amount) + ' SYP'
 const outlineClass = 'min-h-11 rounded-xl border border-(--color-border-soft) px-4 hover:bg-(--color-surface-warm-2) disabled:opacity-50'
 const primaryClass = 'min-h-11 rounded-xl bg-(--color-primary) px-4 font-semibold text-white hover:bg-(--color-primary-dark) disabled:opacity-50'
 
-export default function WalletTopUp({ userId }) {
+export default function WalletTopUp({ userId, onDepositSuccess }) {
   const deposit = useWalletDeposit(userId)
   const submitting = useRef(false)
   const [amount, setAmount] = useState('')
@@ -44,6 +44,7 @@ export default function WalletTopUp({ userId }) {
     setError('')
     deposit.mutate(review, {
       onSuccess: () => {
+        onDepositSuccess?.()
         setNotice('تم شحن المحفظة بمبلغ ' + formatAmount(review))
         setAmount('')
         setReview(null)

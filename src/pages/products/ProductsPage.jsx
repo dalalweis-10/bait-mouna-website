@@ -7,21 +7,15 @@ import ProductsGrid from './components/ProductsGrid/ProductsGrid'
 import CustomBoxBanner from './components/CustomBoxBanner/CustomBoxBanner'
 
 
-import heroBackground from '../../assets/HeroBox.png'
+import heroBackground from '../../assets/products-hero-box.png'
 import bannerBackground from '../../assets/Box.png'
-
-const DEFAULT_CATEGORIES = [
-  { id: 'all', label: 'الكل' },
-  { id: 'winter', label: 'أكلات الشتاء' },
-  { id: 'summer', label: 'أكلات الصيف' },
-]
-
 
 const EMPTY_PRODUCTS = []
 
 export default function ProductsPage() {
   const { data, isLoading, isError, refetch } = useProducts()
   const products = data ?? EMPTY_PRODUCTS
+
 
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
@@ -42,7 +36,6 @@ export default function ProductsPage() {
     setCategory('all')
   }
 
-  // محلي فقط حالياً. TODO (API): أرسل الإضافة/الإزالة للمفضلة للسيرفر
   const handleToggleFavorite = (product) => {
     setFavorites((prev) => {
       const next = new Set(prev)
@@ -52,19 +45,18 @@ export default function ProductsPage() {
     })
   }
 
-  // TODO (API/السلة): اربطها بمنطق السلة عند توفره. لا نعرض رسالة نجاح وهمية.
   const handleAddToCart = (product) => {
     setNotice(`السلة غير مفعّلة بعد (بانتظار الربط): ${product.name}`)
   }
 
   return (
     <>
-      <ProductsHero background={heroBackground} />
+      <ProductsHero image={heroBackground} />
 
       <ProductsToolbar
         search={search}
         onSearchChange={setSearch}
-        categories={DEFAULT_CATEGORIES}
+        categories={[]}
         activeCategory={category}
         onCategoryChange={setCategory}
       />

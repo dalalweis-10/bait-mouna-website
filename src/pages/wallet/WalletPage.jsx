@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import WalletTopUp from './components/WalletTopUp'
 import { FiCreditCard } from 'react-icons/fi'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
@@ -14,6 +15,7 @@ export default function WalletPage() {
 }
 
 function ConnectedWallet({ userId }) {
+  const navigate = useNavigate()
   const [params] = useSearchParams()
   const { state, pathname } = useLocation()
   const requestedId = params.get('subscriptionId')
@@ -47,7 +49,23 @@ function ConnectedWallet({ userId }) {
                   </div>
                 ) : <p className="mt-4 text-3xl font-bold"><bdi dir="ltr">{formatAmount(balance)}</bdi></p>}
             </section>
-            <WalletTopUp userId={userId} />
+            <WalletTopUp
+              userId={userId}
+              onDepositSuccess={() => {
+                if (hasOrder && order?.internationalShipping && state?.resumeOrder) {
+                  navigate('/checkout', {
+                    replace: true,
+                    state: {
+                      orderDraft: order,
+                      paymentMethod: 'WALLET',
+                      delivery: state?.delivery,
+                      autoConfirm: true,
+                      requestInfo: state?.requestInfo,
+                    },
+                  })
+                }
+              }}
+            />
             <WalletTransactions userId={userId} />
           </div>
           {subscriptionId && <WalletSubscriptionPayment key={subscriptionId} id={subscriptionId} userId={userId} wallet={wallet} balance={balance} />}

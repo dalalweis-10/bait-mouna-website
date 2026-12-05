@@ -70,6 +70,10 @@ function mapProductDetails(box) {
         : null
     ),
     boxItems,
+    voiceMessage: box.voiceMessage?.audioUrl ? {
+      title: box.voiceMessage.title,
+      audioUrl: getPlayableVoiceUrl(box.voiceMessage.audioUrl),
+    } : null,
   }
 }
 
@@ -98,4 +102,9 @@ export async function getItemDetails(id, { signal } = {}) {
     image: data.image ? new URL(data.image, itemsUrl).href : null,
     stockQuantity: data.stockQuantity == null ? null : Number(data.stockQuantity),
   }
+}
+
+function getPlayableVoiceUrl(url) {
+  const cloudinaryMp4 = /^https:\/\/res\.cloudinary\.com\/([^/]+)\/video\/upload\/(v\d+\/[^?#]+)\.mp4([?#].*)?$/i
+  return url.replace(cloudinaryMp4, 'https://res.cloudinary.com/$1/video/upload/f_mp3/$2.mp3$3')
 }

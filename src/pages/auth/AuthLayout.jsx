@@ -1,9 +1,10 @@
 import { useId } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import heroImage from '../../assets/HeroNamliah.jpg'
 
 export default function AuthLayout({ title, subtitle, footerText, linkTo, linkText, children }) {
   const titleId = useId()
+  const { state } = useLocation()
 
   return (
     <main dir="rtl" className="relative isolate grid min-h-svh place-items-center overflow-hidden bg-(--color-surface-warm-2) px-4 py-8 sm:px-8 sm:py-12">
@@ -24,7 +25,7 @@ export default function AuthLayout({ title, subtitle, footerText, linkTo, linkTe
 
         <p className="mt-5 border-t border-(--color-border-soft) pt-3 text-center text-sm">
           {footerText}{' '}
-          <Link to={linkTo} className="inline-flex min-h-11 items-center rounded-md px-2 font-bold text-(--color-primary-dark) underline decoration-(--color-border-soft) underline-offset-4 hover:decoration-current">
+          <Link to={linkTo} state={state} className="inline-flex min-h-11 items-center rounded-md px-2 font-bold text-(--color-primary-dark) underline decoration-(--color-border-soft) underline-offset-4 hover:decoration-current">
             {linkText}
           </Link>
         </p>

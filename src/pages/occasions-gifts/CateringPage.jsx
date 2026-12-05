@@ -1,7 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getCateringCatalog } from '../../api/occasionsGiftsApi'
+import { requestOccasionQuote } from '../../api/ordersApi'
+import { useSession } from '../../hooks/useAuth'
 
 const occasionTypes = ['زفاف', 'تخرّج', 'عيد ميلاد', 'تجمّع عائلي', 'أخرى']
 
@@ -14,8 +16,20 @@ const fieldClass =
 const buttonClass =
   'inline-flex min-h-11 items-center justify-center rounded-full bg-(--color-primary) px-4 text-(--color-on-primary) hover:bg-(--color-primary-dark)'
 
+function earliestEventDate() {
+  const date = new Date()
+  date.setDate(date.getDate() + 1)
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return [date.getFullYear(), month, day].join('-')
+}
+
 export default function CateringPage() {
   const navigate = useNavigate()
+  const session = useSession()
+  const sending = useRef(false)
+  const [sendError, setSendError] = useState('')
+  const quote = useMutation({ mutationFn: requestOccasionQuote, retry: false })
   const [category, setCategory] = useState('all')
   const [quantities, setQuantities] = useState({})
   const [occasionType, setOccasionType] = useState('')
@@ -36,6 +50,46 @@ export default function CateringPage() {
     (item) => activeCategory === 'all' || item.category === activeCategory,
   )
   const selectedItems = cateringItems.filter((item) => quantities[item.id] > 0)
+
+  async function submitOccasion(event) {
+    event.preventDefault()
+    if (!session || sending.current || !selectedItems.length) return
+    setSendError('')
+    if (!eventDate || eventDate < earliestEventDate()) {
+      setSendError('اختاروا تاريخ المناسبة من بكرا وطالع.')
+      return
+    }
+
+    const items = selectedItems.map(({ id, itemId, boxId }) => ({
+      ...(itemId != null ? { itemId: Number(itemId) } : { boxId: Number(boxId) }),
+      quantity: quantities[id],
+    }))
+    if (items.length > 50 || items.some(({ itemId, boxId, quantity }) => {
+      const id = itemId ?? boxId
+      return !Number.isInteger(id) || id < 1 || id > 2147483647
+        || !Number.isInteger(quantity) || quantity < 1 || quantity > 100000
+    })) {
+      setSendError('تحقّقوا من الأصناف والكميات المختارة.')
+      return
+    }
+
+    sending.current = true
+    try {
+      await quote.mutateAsync({ items, eventDate })
+      navigate('/occasions/requests', { replace: true, state: { quoteSent: true } })
+    } catch (error) {
+      const message = error.response?.data?.message
+      if (/event date must be in the future/i.test(String(message))) {
+        setSendError('اختاروا تاريخ المناسبة من بكرا وطالع.')
+        return
+      }
+      setSendError(Array.isArray(message) ? message.join(' ')
+        : typeof message === 'string' ? message
+          : 'تعذّر تأكيد الاستلام. تحقّقوا من طلبات المناسبات قبل إعادة الإرسال.')
+    } finally {
+      sending.current = false
+    }
+  }
 
   function updateQuantity(id, change) {
     setQuantities((current) => ({
@@ -118,25 +172,7 @@ export default function CateringPage() {
 
           <form
             className={panelClass}
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (!selectedItems.length) return
-
-              navigate('/checkout', {
-                state: {
-                  orderDraft: {
-                    items: selectedItems.map((item) => ({
-                      ...item,
-                      quantity: quantities[item.id],
-                    })),
-                    occasion: {
-                      type: occasionType === 'أخرى' ? customType.trim() : occasionType,
-                      date: eventDate,
-                    },
-                  },
-                },
-              })
-            }}
+            onSubmit={submitOccasion}
           >
             <h2 className="mb-4 font-heading text-2xl">تفاصيل المناسبة</h2>
 
@@ -171,6 +207,7 @@ export default function CateringPage() {
               <input
                 required
                 type="date"
+                min={earliestEventDate()}
                 className={fieldClass}
                 value={eventDate}
                 onChange={(event) => setEventDate(event.target.value)}
@@ -195,10 +232,12 @@ export default function CateringPage() {
               )}
             </div>
 
-            <button type="submit" disabled={!selectedItems.length} className={`${buttonClass} w-full disabled:opacity-40`}>
-              مراجعة الطلب
+            <button type="submit" disabled={!session || !selectedItems.length || quote.isPending} className={`${buttonClass} w-full disabled:opacity-40`}>
+              {quote.isPending ? 'جارٍ الإرسال…' : 'إرسال طلب المناسبة'}
             </button>
 
+            {!session && <p className="mt-2">سجّلوا الدخول بحساب الزبون قبل الإرسال.</p>}
+            {sendError && <p role="alert" className="mt-2">{sendError}</p>}
           </form>
         </div>
       </div>

@@ -1,16 +1,17 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import AuthLayout from './AuthLayout'
 import RegisterForm from './components/RegisterForm/RegisterForm'
 import { authErrorMessage, useRegister } from '../../hooks/useAuth'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
+  const { state } = useLocation()
   const register = useRegister()
 
   function submit(values) {
     if (register.isPending) return
     register.mutate(values, {
-      onSuccess: () => navigate('/login', { replace: true, state: { registered: true, email: values.email } }),
+      onSuccess: () => navigate('/login', { replace: true, state: { ...state, registered: true, email: values.email } }),
     })
   }
 

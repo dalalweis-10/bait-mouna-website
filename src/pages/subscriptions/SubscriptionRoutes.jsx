@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import SubscriptionWalletPage from './SubscriptionWalletPage'
 import { useSubscriptionMeals } from '../../hooks/useSubscriptions'
 import Button from '../../components/common/Button'
@@ -8,18 +9,15 @@ import SubscriptionMealsPage from './SubscriptionMealsPage'
 import SubscriptionCheckoutPage from './SubscriptionCheckoutPage'
 import MySubscriptionsPage from './MySubscriptionsPage'
 import AccountSubscriptionPage from './AccountSubscriptionPage'
-import SubscriptionDetailsPage from './SubscriptionDetailsPage'
-import SubscriptionEditPage from './SubscriptionEditPage'
-import useSubscriptionDemo from './useSubscriptionDemo'
 import { earliestSubscriptionDate, makeDays, plans } from './subscriptionData'
 
-function PlanRoute({ demo, step }) {
+function PlanRoute({ drafts, saveDraft, step }) {
   const { planId } = useParams()
   if (!Object.hasOwn(plans, planId)) return <Navigate to="/subscriptions" replace />
-  return <CatalogPlan key={planId} demo={demo} step={step} planId={planId} />
+  return <CatalogPlan key={planId} drafts={drafts} saveDraft={saveDraft} step={step} planId={planId} />
 }
 
-function CatalogPlan({ demo, step, planId }) {
+function CatalogPlan({ drafts, saveDraft, step, planId }) {
   const query = useSubscriptionMeals()
   const plan = plans[planId]
   const base = '/subscriptions/' + planId
@@ -37,7 +35,7 @@ function CatalogPlan({ demo, step, planId }) {
 
   const catalog = query.data
   const draftKey = 'catalog-' + planId
-  const draft = demo.state.drafts[draftKey]
+  const draft = drafts[draftKey]
   const firstDate = earliestSubscriptionDate()
   const datesShifted = Boolean(draft?.length && draft.some(day => day.date < firstDate))
   const saved = datesShifted
@@ -50,22 +48,13 @@ function CatalogPlan({ demo, step, planId }) {
   }))
 
   return step === 'meals'
-    ? <SubscriptionMealsPage base={base} plan={plan} days={days} catalog={catalog} onSave={next => demo.saveDraft(draftKey, next)} />
-    : <SubscriptionCheckoutPage base={base} datesShifted={datesShifted} days={days} catalog={catalog} planId={planId} onSaved={() => demo.saveDraft(draftKey, [])} payment={step === 'payment'} />
+    ? <SubscriptionMealsPage base={base} plan={plan} days={days} catalog={catalog} onSave={next => saveDraft(draftKey, next)} />
+    : <SubscriptionCheckoutPage base={base} datesShifted={datesShifted} days={days} catalog={catalog} planId={planId} onSaved={() => saveDraft(draftKey, [])} payment={step === 'payment'} />
 }
 
-function SavedRoute({ demo, step }) {
-  const { id, date } = useParams()
-  if (!step && /^[1-9][0-9]*$/.test(id)) return <AccountSubscriptionPage />
-  const record = demo.state.records.find((entry) => entry.id === id)
-  if (!record) return <Navigate to="/subscriptions/mine" replace />
-  if (step === 'edit') {
-    const day = record.days.find((entry) => entry.date === date)
-    return day
-      ? <SubscriptionEditPage key={id + date} record={record} day={day} demo={demo} />
-      : <Navigate to={'/subscriptions/mine/' + id} replace />
-  }
-  return <SubscriptionDetailsPage record={record} confirmation={step === 'confirmation'} />
+function SavedRoute() {
+  const { id } = useParams()
+  return /^[1-9][0-9]*$/.test(id) ? <AccountSubscriptionPage /> : <Navigate to="/subscriptions/mine" replace />
 }
 
 const subscriptionControls = [
@@ -78,19 +67,36 @@ const subscriptionControls = [
 ].join(' ')
 
 export default function SubscriptionRoutes() {
-  const demo = useSubscriptionDemo()
+  const [drafts, setDrafts] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('namliya.subscription.drafts') || '{}') || {}
+    } catch {
+      return {}
+    }
+  })
+  function saveDraft(plan, days) {
+    setDrafts(current => {
+      const next = { ...current, [plan]: days }
+      try {
+        sessionStorage.setItem('namliya.subscription.drafts', JSON.stringify(next))
+      } catch {
+        // Keep the draft in memory if storage is unavailable.
+      }
+      return next
+    })
+  }
   return (
     <div className={subscriptionControls}>
       <Routes>
         <Route index element={<SubscriptionsPage />} />
-        <Route path=":planId/meals" element={<PlanRoute demo={demo} step="meals" />} />
-        <Route path=":planId/cart" element={<PlanRoute demo={demo} step="cart" />} />
-        <Route path=":planId/payment" element={<PlanRoute demo={demo} step="payment" />} />
+        <Route path=":planId/meals" element={<PlanRoute drafts={drafts} saveDraft={saveDraft} step="meals" />} />
+        <Route path=":planId/cart" element={<PlanRoute drafts={drafts} saveDraft={saveDraft} step="cart" />} />
+        <Route path=":planId/payment" element={<PlanRoute drafts={drafts} saveDraft={saveDraft} step="payment" />} />
         <Route path="mine" element={<MySubscriptionsPage />} />
-        <Route path="mine/:id" element={<SavedRoute demo={demo} />} />
+        <Route path="mine/:id" element={<SavedRoute />} />
         <Route path="mine/:id/payment" element={<SubscriptionWalletPage />} />
-        <Route path="mine/:id/confirmation" element={<SavedRoute demo={demo} step="confirmation" />} />
-        <Route path="mine/:id/edit/:date" element={<SavedRoute demo={demo} step="edit" />} />
+        <Route path="mine/:id/confirmation" element={<SavedRoute />} />
+        <Route path="mine/:id/edit/:date" element={<SavedRoute />} />
         <Route path="*" element={<Navigate to="/subscriptions" replace />} />
       </Routes>
     </div>

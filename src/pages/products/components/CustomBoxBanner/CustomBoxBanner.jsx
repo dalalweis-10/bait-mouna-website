@@ -11,7 +11,6 @@ export default function CustomBoxBanner({
 }) {
   return (
     <section className="relative w-full overflow-hidden bg-(--color-surface-warm)">
-      {/* صورة الخلفية */}
       {background && (
         <img
           src={background}
@@ -20,13 +19,11 @@ export default function CustomBoxBanner({
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-left opacity-100"        />
       )}
 
-      {/* طبقة خفيفة لتحسين وضوح المحتوى */}
       <div
         className="absolute inset-0 bg-(--color-surface-warm)/20"
         aria-hidden="true"
       />
 
-      {/* المحتوى */}
         <div className="relative z-10 flex min-h-[240px] flex-col items-center justify-center gap-(--space-3) px-(--space-4) py-(--space-6) text-center md:min-h-[280px]">        <span className="flex size-14 items-center justify-center rounded-full bg-(--color-secondary)/60 text-(--color-accent)">
           <FiGift size={26} aria-hidden="true" />
         </span>

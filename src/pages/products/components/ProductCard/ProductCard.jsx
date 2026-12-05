@@ -17,7 +17,6 @@ export default function ProductCard({ product }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface-warm)">
 
-      {/* صورة البوكس */}
       <Link
         to={`/products/${id}`}
         aria-label={`اكتشف ${name}`}
@@ -37,7 +36,6 @@ export default function ProductCard({ product }) {
         )}
       </Link>
 
-      {/* معلومات البوكس */}
       <div className="flex flex-1 flex-col gap-(--space-2) p-(--space-4)">
 
         <div className="flex items-center justify-between gap-2">
@@ -50,7 +48,6 @@ export default function ProductCard({ product }) {
             </Link>
           </h3>
 
-          {/* حالة التوفر */}
           <span
             className={`shrink-0 rounded-full px-3 py-1 text-[length:var(--font-caption)] ${
               available
@@ -66,7 +63,6 @@ export default function ProductCard({ product }) {
           {description}
         </p>
 
-        {/* السعر وزر الاكتشاف */}
         <div className="mt-(--space-3) flex items-end justify-between gap-2">
           <Link
             to={`/products/${id}`}

@@ -1,4 +1,3 @@
-// TODO (أنت): تأكد من مسار الصورة. يفضّل نسخة بدون نص مصدّرة من المصمم
 import HeroNamliah from "../../../../assets/HeroNamliah.jpg"
 
 const DEFAULT_TITLE = 'لأن بعض النكهات بتضلّ بالذاكرة'

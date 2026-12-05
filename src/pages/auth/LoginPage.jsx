@@ -10,7 +10,16 @@ export default function LoginPage() {
 
   function submit(credentials) {
     if (login.isPending) return
-    login.mutate(credentials, { onSuccess: () => navigate('/', { replace: true }) })
+    login.mutate(credentials, { onSuccess: () => {
+      const target = state?.returnTo
+      const allowed = typeof target === 'string' &&
+        /^\/(?:checkout|subscriptions\/(?:week|month)\/cart)$/.test(target)
+
+      navigate(allowed ? target : '/', {
+        replace: true,
+        state: allowed ? state?.returnState : undefined,
+      })
+    } })
   }
 
   return (

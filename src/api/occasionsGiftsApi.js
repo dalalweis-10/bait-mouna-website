@@ -31,3 +31,23 @@ export async function getCateringCatalog(signal) {
     })),
   ]
 }
+
+export async function getOccasionRequests(page, signal) {
+  const { data } = await axiosInstance.get('/special-orders', {
+    params: { page, limit: 10 },
+    requiresSession: true,
+    signal,
+  })
+  if (!Array.isArray(data?.data)) throw new Error('Invalid occasion requests response')
+  const meta = data.meta ?? data
+  return {
+    requests: data.data,
+    hasNext: meta.totalPages != null ? page < Number(meta.totalPages)
+      : meta.total != null ? page * Number(meta.limit ?? 10) < Number(meta.total)
+        : data.data.length === 10,
+  }
+}
+
+export async function replyToOccasionRequest(id, status) {
+  await axiosInstance.patch('/special-orders/' + encodeURIComponent(id) + '/reply', { status }, { requiresSession: true })
+}

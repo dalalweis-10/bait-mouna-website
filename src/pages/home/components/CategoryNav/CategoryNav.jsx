@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 
-// TODO: الأربع مسارات غير موجودة كـ Routes بعد. هذه قيم احتياطية إذا لم يرسل HomePage أي بيانات.
 const DEFAULT_CATEGORIES = [
   { id: 'summer', label: 'المونة الصيفية', to: '/products?category=summer' },
   { id: 'winter', label: 'المونة الشتوية', to: '/products?category=winter' },

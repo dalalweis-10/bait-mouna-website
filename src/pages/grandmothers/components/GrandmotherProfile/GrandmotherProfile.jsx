@@ -27,7 +27,7 @@ function ProfileAvatar({ image }) {
 
 export default function GrandmotherProfile({ grandmother }) {
   if (!grandmother) return null
-  const { name, origin, bio, image, rating, reviewsCount, story } = grandmother
+  const { name, bio, image, rating, reviewsCount, story } = grandmother
   const filledStars = Math.round(Number(rating) || 0)
 
   return (
@@ -36,12 +36,7 @@ export default function GrandmotherProfile({ grandmother }) {
         <ProfileAvatar key={image} image={image} />
 
         <div className="min-w-0 flex-1 text-center sm:text-start">
-          {origin && (
-            <span className="inline-flex items-center gap-(--space-2) rounded-full bg-(--color-primary) px-(--space-3) py-(--space-1) text-[length:var(--font-caption)] text-(--color-on-primary)">
-              <span className="size-1.5 rounded-full bg-(--color-on-primary)" aria-hidden="true" />
-              {origin}
-            </span>
-          )}
+
 
           <h1 className="mt-(--space-3) text-[length:var(--font-h3-alt)] leading-[1.4]">{name}</h1>
 

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { useSession } from '../../hooks/useAuth'
 import { useCreateSubscription, useSubscriptionAddresses } from '../../hooks/useSubscriptions'
 import Button from '../../components/common/Button'
@@ -10,6 +10,7 @@ import { earliestSubscriptionDate, subscriptionPrice, total } from './subscripti
 
 export default function SubscriptionCheckoutPage({ base, datesShifted, days, catalog, payment, planId, onSaved }) {
   const session = useSession()
+  const navigate = useNavigate()
   const [paymentTarget, setPaymentTarget] = useState(null)
   const create = useCreateSubscription(session?.user.id)
   const { addresses, addAddress } = useSubscriptionAddresses(session?.user.id)
@@ -104,7 +105,9 @@ export default function SubscriptionCheckoutPage({ base, datesShifted, days, cat
             <Button onClick={save} disabled={create.isPending || unverified || !addressReady || needsNewDates}>
               {create.isPending ? 'جارٍ حفظ الاشتراك…' : 'تابع إلى المحفظة'}
             </Button>
-          ) : <Button to="/login">سجّل الدخول لحفظ الاشتراك</Button>}
+          ) : <Button onClick={() => navigate('/login', {
+            state: { returnTo: base + '/cart' },
+          })}>سجّل الدخول لحفظ الاشتراك</Button>}
 
           {needsNewDates && (
             <>

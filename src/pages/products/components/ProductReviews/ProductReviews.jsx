@@ -53,6 +53,18 @@ export default function ProductOverview({ product, onAddToCart }) {
             )}
           </div>
 
+          {product.voiceMessage?.audioUrl && (
+            <div className="grid gap-2 rounded-(--radius-md) border border-(--color-border-soft) bg-(--color-surface-warm-2) p-3">
+              <p className="font-semibold text-(--color-primary-dark)">
+                {product.voiceMessage.title || 'رسالة صوتية من الجدّة'}
+              </p>
+              <audio className="w-full" controls preload="metadata" src={product.voiceMessage.audioUrl}
+                aria-label={product.voiceMessage.title || 'رسالة صوتية من الجدّة'}>
+                متصفحك لا يدعم تشغيل الصوت.
+              </audio>
+            </div>
+          )}
+
           <p className="text-[length:var(--font-label-2)] leading-[2] text-(--color-text-secondary)">
             {description}
           </p>

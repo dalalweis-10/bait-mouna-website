@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { FiHeart, FiPackage, FiTruck, FiUsers } from 'react-icons/fi'
 
-// TODO: نصوص تسويقية مقترحة مني، راجعها مع صاحب المشروع (خصوصاً كلام الشحن والتحضير)
 const DEFAULT_STEPS = [
   {
     id: 'choose',
@@ -48,7 +47,6 @@ export default function HowItWorks({ steps = DEFAULT_STEPS }) {
         </header>
 
         <div className="relative mt-(--space-10)">
-          {/* الخط المنقّط بين الدوائر (على الشاشات الكبيرة فقط) */}
           <div
             className="absolute inset-x-[12.5%] top-7 hidden border-t border-dashed border-(--color-divider-warm) lg:block"
             aria-hidden="true"

@@ -10,7 +10,7 @@ function MainLayout() {
   return (
     <>
       {!isLoginPage && !isRegisterPage && <Header />}
-      <BackButton />
+      {!isLoginPage && !isRegisterPage && <BackButton />}
       <Outlet />
       <Footer />
     </>

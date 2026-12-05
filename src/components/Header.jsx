@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { FiBox, FiMenu, FiX } from 'react-icons/fi'
 
-// TODO: بعض هذه المسارات ليس لها Route في App.jsx بعد
 
 
 const LOGIN_PATH = '/login'
@@ -25,7 +24,6 @@ export default function Header() {
   return (
     <header className="relative z-30 border-b border-(--color-border-soft) bg-(--color-surface)">
       <div className="container flex h-[56px] items-stretch justify-between gap-4 md:h-[60px]">
-        {/* يمين: الشعار */}
         <Link
           to="/"
           onClick={closeMenu}
@@ -35,7 +33,6 @@ export default function Header() {
           <img src={import.meta.env.BASE_URL + 'namlia-header-logo.png'} alt="" className="h-10 w-full object-contain object-right md:h-11" />
         </Link>
 
-        {/* الوسط: الروابط */}
         <nav
           className="hidden flex-1 items-center justify-center gap-4 lg:flex xl:gap-8"
           aria-label="التنقل الرئيسي"
@@ -47,7 +44,6 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* يسار: الأيقونة + تسجيل الدخول + زر القائمة للموبايل */}
         <div className="flex shrink-0 items-center gap-3">
           <Link
             to={ORDERS_PATH}
@@ -94,7 +90,6 @@ export default function Header() {
         </div>
       </div>
 
-      {/* قائمة الموبايل والتابلت */}
       {menuOpen && (
         <nav
           className="absolute inset-x-0 top-full bg-(--color-surface) shadow-(--shadow-card) lg:hidden"
