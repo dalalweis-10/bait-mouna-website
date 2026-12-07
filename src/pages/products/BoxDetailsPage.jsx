@@ -120,8 +120,8 @@ function OtherBoxes({ currentBoxId, grandMotherId, grandMotherName }) {
     <RelatedProducts
       title={
         grandMotherName
-          ? `اكتشفوا كمان من بوكسات ${grandMotherName}`
-          : 'اكتشفوا كمان من بوكسات الجدّة'
+          ? `اكتشفوا كمان من صناديق ${grandMotherName}`
+          : 'اكتشفوا كمان من صناديق الجدّة'
       }
       products={related}
     />

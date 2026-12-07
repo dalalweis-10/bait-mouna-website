@@ -12,7 +12,7 @@ export default function ProductOverview({ product, onAddToCart }) {
     name,
     description,
     price,
-    currency = '$',
+    currency = 'SYP',
     image,
     available = true,
     rating,

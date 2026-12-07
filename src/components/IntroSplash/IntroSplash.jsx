@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import './IntroSplash.css'
 
 const seenKey = 'namliya_intro_seen'
-const recording = import.meta.env.BASE_URL + 'namliya-nokia-piano.ogg'
+const recording = null
 
 export default function IntroSplash() {
   const { key, state } = useLocation()

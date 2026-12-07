@@ -52,14 +52,14 @@ function ConnectedWallet({ userId }) {
             <WalletTopUp
               userId={userId}
               onDepositSuccess={() => {
-                if (hasOrder && order?.internationalShipping && state?.resumeOrder) {
+                if (hasOrder && (state?.resumeOrder || !order?.internationalShipping)) {
                   navigate('/checkout', {
                     replace: true,
                     state: {
                       orderDraft: order,
                       paymentMethod: 'WALLET',
                       delivery: state?.delivery,
-                      autoConfirm: true,
+                      autoConfirm: Boolean(order?.internationalShipping && state?.resumeOrder),
                       requestInfo: state?.requestInfo,
                     },
                   })
