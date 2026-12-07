@@ -9,7 +9,7 @@ export default function ProductCard({ product }) {
     name,
     description,
     price,
-    currency = '$',
+    currency = 'SYP',
     image,
     available = true,
   } = product

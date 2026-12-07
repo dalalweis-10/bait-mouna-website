@@ -156,7 +156,7 @@ export default function CheckoutPage() {
         ? message.filter(value => typeof value === 'string').join(' ').trim()
         : typeof message === 'string' ? message.trim() : ''
       if (
-        isInternationalOrder &&
+        payload.paymentMethod === 'WALLET' &&
         status === 409 &&
         /insufficient or unavailable wallet funds/i.test(validationMessage)
       ) {

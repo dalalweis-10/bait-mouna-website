@@ -14,9 +14,9 @@ export default function GrandmotherBoxes({ grandMotherId, grandMotherName }) {
   return (
     <GrandmotherItemsSection
       id="grandmother-boxes-title"
-      title={grandMotherName ? `بوكسات ${grandMotherName}` : 'بوكسات الجدّة'}
+      title={grandMotherName ? `صناديق ${grandMotherName}` : 'صناديق الجدّة'}
       items={items}
-      actionLabel="اكتشف البوكس"
+      actionLabel="اكتشف الصندوق"
       onAction={(box) => navigate(`/products/${box.id}`)}
     />
   )

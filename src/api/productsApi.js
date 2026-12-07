@@ -12,7 +12,7 @@ function mapProduct(box) {
     name: box.name,
     description: box.description ?? '',
     price: box.totalPrice ?? box.price,
-    currency: box.currency ?? '$',
+    currency: box.currency ?? 'SYP',
     image: imagePath
       ? new URL(imagePath, axiosInstance.defaults.baseURL + '/').href
       : null,

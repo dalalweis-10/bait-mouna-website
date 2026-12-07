@@ -44,7 +44,7 @@ export default function GrandmotherItemCard({
             dir="ltr"
             className="text-[length:var(--font-label-1)] font-bold text-(--color-accent)"
           >
-            {price} $
+            {price} {item.currency ?? 'SYP'}
           </bdi>
 
           <button
