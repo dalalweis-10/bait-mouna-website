@@ -1,8 +1,9 @@
+import useCart, { dismissCartAddition, useCartAddition } from '../hooks/useCart'
 import { useLogout, useSession } from '../hooks/useAuth'
 import { NAV_LINKS } from './navigationLinks'
 import { FiUser } from 'react-icons/fi'
-import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { FiBox, FiMenu, FiX } from 'react-icons/fi'
 
 
@@ -19,6 +20,21 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const session = useSession()
   const logout = useLogout()
+  const items = useCart()
+  const addition = useCartAddition()
+  const { key: routeKey } = useLocation()
+  const previous = useRef({ routeKey, addition })
+
+  useEffect(() => {
+    const changedRoute = previous.current.routeKey !== routeKey
+    const sameAddition = previous.current.addition === addition
+    previous.current = { routeKey, addition }
+    if (changedRoute && sameAddition && addition) dismissCartAddition(2000)
+  }, [routeKey, addition])
+  const cartCount = items.reduce((total, item) => {
+    const quantity = Number(item?.quantity ?? 1)
+    return Number.isFinite(quantity) && quantity > 0 ? total + quantity : total
+  }, 0)
   const closeMenu = () => setMenuOpen(false)
 
   return (
@@ -47,10 +63,15 @@ export default function Header() {
         <div className="flex shrink-0 items-center gap-3">
           <Link
             to={ORDERS_PATH}
-            aria-label="طلباتي"
-            className="interactive-button flex h-9 w-9 items-center justify-center rounded-full text-(--color-icon-primary) hover:bg-(--color-surface-warm-2)"
+            aria-label={cartCount ? 'السلة، عدد الصناديق ' + cartCount : 'السلة'}
+            className="interactive-button relative flex h-9 w-9 items-center justify-center rounded-full text-(--color-icon-primary) hover:bg-(--color-surface-warm-2)"
           >
             <FiBox size={20} />
+            {cartCount > 0 && (
+              <span aria-hidden="true" className="absolute -end-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-(--color-primary) px-1 text-xs tabular-nums text-(--color-on-primary)">
+                {cartCount}
+              </span>
+            )}
           </Link>
 
           {session && (
@@ -109,6 +130,30 @@ export default function Header() {
           </div>
         </nav>
       )}
+
+      <div className="fixed end-(--page-padding) top-[calc(56px+var(--space-2))] z-40 w-[min(20rem,calc(100%-2*var(--page-padding)))] md:top-[calc(60px+var(--space-2))]" dir="rtl">
+        <p role="status" className="sr-only">
+          {addition && <>انضاف لسلتك: {addition.name}</>}
+        </p>
+        {addition && (
+          <div className={"flex items-center gap-3 rounded-(--radius-lg) border border-(--color-border) bg-(--color-surface) p-3 shadow-(--shadow-hover)  motion-safe:transition-opacity motion-safe:duration-[220ms] " + (addition.closing ? "pointer-events-none opacity-0" : "opacity-100")}>
+            <span aria-hidden="true" className="grid size-12 shrink-0 -rotate-6 place-items-center rounded-full border border-dashed border-(--color-primary) bg-(--color-background)">
+              <span className="relative block h-8 w-[22px] overflow-hidden">
+                <img src={import.meta.env.BASE_URL + 'namlia-header-logo.png'} alt=""
+                  className="absolute right-0 top-0 h-8 w-auto max-w-none" />
+              </span>
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-bold text-(--color-primary-dark)">انضاف لسلتك</p>
+              <p className="break-words text-sm text-(--color-text-primary)">{addition.name}</p>
+            </div>
+            <Link to={ORDERS_PATH}
+              className="shrink-0 rounded-(--radius-sm) px-1 py-2 text-sm font-bold text-(--color-accent) underline underline-offset-2">
+              عرض السلة
+            </Link>
+          </div>
+        )}
+      </div>
     </header>
   )
 }

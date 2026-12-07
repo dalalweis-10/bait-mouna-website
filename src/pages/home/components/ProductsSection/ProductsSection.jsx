@@ -29,7 +29,7 @@ function BoxCard({ box }) {
             to={`/products/${box.id}`}
             className="interactive-button rounded-full bg-(--color-primary) px-(--space-4) py-(--space-2) text-[length:var(--font-caption)] text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark)"
           >
-            اكتشف البوكس
+            اكتشف الصندوق
           </Link>
           {box.price != null && (
             <div className="text-end">

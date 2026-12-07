@@ -42,7 +42,7 @@ export default function ProductsGrid({
       ) : isError ? (
         <div className="py-(--space-12) text-center">
           <p role="alert" className="text-[length:var(--font-label-2)]">
-            تعذّر تحميل البوكسات.
+            تعذّر تحميل الصناديق.
           </p>
 
           {onRetry && (

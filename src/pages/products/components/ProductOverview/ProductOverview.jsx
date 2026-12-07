@@ -1,6 +1,6 @@
 import { FaStar } from 'react-icons/fa'
 
-export default function ProductReviews({ rating, reviewsCount, reviews = [], title = 'شو قالوا عن البوكس؟' }) {
+export default function ProductReviews({ rating, reviewsCount, reviews = [], title = 'شو قالوا عن الصندوق؟' }) {
   if (!reviews.length) return null
 
   return (

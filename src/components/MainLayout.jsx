@@ -1,3 +1,4 @@
+import IntroSplash from './IntroSplash/IntroSplash'
 import { Outlet, useMatch } from 'react-router-dom'
 import BackButton from './common/BackButton'
 import Footer from './Footer'
@@ -9,6 +10,7 @@ function MainLayout() {
 
   return (
     <>
+      <IntroSplash />
       {!isLoginPage && !isRegisterPage && <Header />}
       {!isLoginPage && !isRegisterPage && <BackButton />}
       <Outlet />

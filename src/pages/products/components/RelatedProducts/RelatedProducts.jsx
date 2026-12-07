@@ -9,7 +9,7 @@ const itemsLabel = (n) => {
 }
 
 function RelatedCard({ product }) {
-  const { id, name, description, price, currency = '$', image, itemsCount, grandmotherName } = product
+  const { id, name, description, price, currency = 'SYP', image, itemsCount, grandmotherName } = product
   return (
     <article className="interactive-card flex h-full flex-col overflow-hidden rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface-warm)">
       <Link to={`/products/${id}`} aria-label={name} className="block">
@@ -49,7 +49,7 @@ function RelatedCard({ product }) {
             to={`/products/${id}`}
             className="interactive-button rounded-(--radius-md) bg-(--color-primary) px-(--space-4) py-(--space-2) text-[length:var(--font-caption)] text-(--color-on-primary) hover:bg-(--color-primary-dark)"
           >
-            اكتشف البوكس
+            اكتشف الصندوق
           </Link>
         </div>
       </div>

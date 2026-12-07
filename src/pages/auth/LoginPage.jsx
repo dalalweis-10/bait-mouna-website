@@ -17,7 +17,10 @@ export default function LoginPage() {
 
       navigate(allowed ? target : '/', {
         replace: true,
-        state: allowed ? state?.returnState : undefined,
+        state: {
+          ...(allowed ? state?.returnState : {}),
+          showNamliyaIntro: true,
+        },
       })
     } })
   }
