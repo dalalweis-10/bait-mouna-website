@@ -4,7 +4,7 @@ import { NAV_LINKS } from './navigationLinks'
 import { FiUser } from 'react-icons/fi'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { FiBox, FiMenu, FiX } from 'react-icons/fi'
+import { FiBox, FiLogOut, FiMenu, FiX } from 'react-icons/fi'
 
 
 
@@ -39,7 +39,7 @@ export default function Header() {
 
   return (
     <header className="relative z-30 border-b border-(--color-border-soft) bg-(--color-surface)">
-      <div className="container flex h-[56px] items-stretch justify-between gap-4 md:h-[60px]">
+      <div className="container flex h-[56px] items-stretch justify-between gap-2 md:h-[60px] lg:gap-4">
         <Link
           to="/"
           onClick={closeMenu}
@@ -60,7 +60,7 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:gap-3">
           <Link
             to={ORDERS_PATH}
             aria-label={cartCount ? 'السلة، عدد الصناديق ' + cartCount : 'السلة'}
@@ -79,7 +79,7 @@ export default function Header() {
               to="/profile"
               onClick={closeMenu}
               title="حسابي"
-              className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-(--color-icon-primary) hover:bg-(--color-surface-warm-2)"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full lg:w-auto lg:px-3 text-(--color-icon-primary) hover:bg-(--color-surface-warm-2)"
             >
               <FiUser aria-hidden="true" size={19} />
               <span className="sr-only">حسابي</span>
@@ -87,7 +87,7 @@ export default function Header() {
           )}
           {session ? (
             <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending}
-              className="whitespace-nowrap rounded-full border border-(--color-primary) px-3 py-2 text-sm text-(--color-primary) hover:bg-(--color-surface-warm-2) disabled:opacity-70">
+              className="max-lg:hidden! hidden whitespace-nowrap rounded-full border border-(--color-primary) px-3 py-2 text-sm text-(--color-primary) hover:bg-(--color-surface-warm-2) disabled:opacity-70 lg:inline-flex">
               تسجيل الخروج
             </button>
           ) : (
@@ -103,8 +103,9 @@ export default function Header() {
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
             aria-expanded={menuOpen}
+            aria-controls={menuOpen ? 'mobile-navigation' : undefined}
             aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-            className="flex h-10 w-10 items-center justify-center rounded-md text-(--color-on-secondary) lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--color-background) text-(--color-icon-primary) lg:hidden"
           >
             {menuOpen ? <FiX size={24} /> : <FiMenu size={24} />}
           </button>
@@ -113,20 +114,34 @@ export default function Header() {
 
       {menuOpen && (
         <nav
-          className="absolute inset-x-0 top-full bg-(--color-surface) shadow-(--shadow-card) lg:hidden"
+          id="mobile-navigation"
+          className="absolute inset-x-3 top-[calc(100%+0.5rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-(--color-border-soft) bg-(--color-surface) shadow-(--shadow-card) lg:hidden"
           aria-label="قائمة الموبايل"
         >
-          <div className="container flex flex-col pb-4">
+          <div className="flex flex-col gap-1 p-2">
             {NAV_LINKS.map((item) => (
               <NavLink
                 key={item.id}
                 to={item.to} end={item.to === '/'}
                 onClick={closeMenu}
-                className={(state) => `py-3 ${linkClass(state)}`}
+                className={(state) => `rounded-xl px-4 py-2.5 ${state.isActive ? 'bg-(--color-background)' : 'hover:bg-(--color-background)'} ${linkClass(state)}`}
               >
                 {item.label}
               </NavLink>
             ))}
+            {session && (
+              <div className="mt-1 border-t border-(--color-border-soft) pt-2">
+                <button
+                  type="button"
+                  onClick={() => logout.mutate(undefined, { onSuccess: closeMenu })}
+                  disabled={logout.isPending}
+                  className="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-start text-sm text-red-800 hover:bg-red-50 disabled:opacity-70"
+                >
+                  <FiLogOut aria-hidden="true" />
+                  تسجيل الخروج
+                </button>
+              </div>
+            )}
           </div>
         </nav>
       )}

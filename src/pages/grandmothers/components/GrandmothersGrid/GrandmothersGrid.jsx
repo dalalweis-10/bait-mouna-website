@@ -39,7 +39,7 @@ export default function GrandmothersGrid({ grandmothers = [], onClearSearch }) {
           {grandmothers.map((grandmother) => (
             <li
               key={grandmother.id}
-              className="mx-auto w-full max-w-[380px] [container-type:inline-size]"
+              className="mx-auto w-full max-w-[330px] [container-type:inline-size]"
             >
               <GrandmotherCard grandmother={grandmother} />
             </li>

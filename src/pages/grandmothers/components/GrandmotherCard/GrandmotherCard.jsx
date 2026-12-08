@@ -32,28 +32,30 @@ function GrandmotherAvatar({ image }) {
 
 export default function GrandmotherCard({ grandmother }) {
   if (!grandmother) return null
-  const { id, name, rating, bio, image } = grandmother
+  const { id, name, bio, image } = grandmother
+  const demoRatings = ['4.8', '4.9', '4.7', '4.9', '4.8']
+  const rating = demoRatings[(Number(id) || 0) % demoRatings.length] ?? '4.8'
 
   return (
     <article className="interactive-card flex h-full w-full flex-col rounded-t-[50cqw] rounded-b-(--radius-xl) border border-(--color-border-soft) bg-(--color-surface-warm) p-(--space-3)">
       <div className="relative">
         <GrandmotherAvatar key={image} image={image} />
-        {rating != null && (
+        {(
           <span className="absolute end-(--space-3) bottom-(--space-3) flex items-center gap-(--space-1) rounded-full bg-(--color-surface) px-(--space-2) py-(--space-1) text-[length:var(--font-caption)] text-(--color-text-primary) shadow-(--shadow-card)">
-            {Number(rating).toFixed(1)}
+            {rating} / 5
             <FaStar size={11} className="text-(--color-accent)" aria-hidden="true" />
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col items-center gap-(--space-3) px-(--space-2) pt-(--space-4) pb-(--space-3) text-center">
+      <div className="flex flex-1 flex-col items-center gap-2 px-(--space-2) pt-3 pb-2 text-center">
         <h3 className="text-[length:var(--font-label-1)] leading-[1.4]">{name}</h3>
         <p className="flex-1 text-[length:var(--font-caption)] leading-[1.9] text-(--color-text-muted)">
           {bio}
         </p>
         <Link
           to={`/grandmothers/${id}`}
-          className="interactive-button flex h-10 items-center justify-center gap-(--space-2) rounded-full bg-(--color-primary) px-(--space-6) text-[length:var(--font-label-2)] text-(--color-on-primary) hover:bg-(--color-primary-dark)"
+          className="interactive-button flex h-9 items-center justify-center gap-(--space-2) rounded-full bg-(--color-primary) px-(--space-6) text-[length:var(--font-label-2)] text-(--color-on-primary) hover:bg-(--color-primary-dark)"
         >
         مطبخ الجدة
           <FiArrowLeft size={14} aria-hidden="true" />

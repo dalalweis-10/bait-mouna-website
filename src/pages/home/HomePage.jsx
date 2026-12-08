@@ -1,3 +1,4 @@
+import TableBanner from './components/TableBanner/TableBanner'
 import HeroSection from './components/HeroSection/HeroSection'
 import FeaturedGrandma from './components/FeaturedGrandma/FeaturedGrandma'
 import ProductsSection from './components/ProductsSection/ProductsSection'
@@ -39,6 +40,7 @@ export default function HomePage() {
       ) : (
         <HomeStatus query={boxes} title="الصناديق الأكثر طلبًا" empty="لا توجد صناديق لعرضها حاليًا." />
       )}
+      <TableBanner />
       <HowItWorks />
     </main>
   )

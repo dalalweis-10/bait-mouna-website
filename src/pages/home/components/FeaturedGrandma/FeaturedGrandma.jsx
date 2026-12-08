@@ -61,7 +61,7 @@ export default function FeaturedGrandma({ grandmother }) {
               {bio}
             </p>
 
-            <Link to={'/grandmothers/' + id} className="mt-5 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-(--color-primary) px-4 py-2 text-sm font-semibold text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)">
+            <Link to={'/grandmothers/' + id} className="mt-5 mr-auto flex min-h-11 w-fit items-center gap-2 rounded-xl bg-(--color-primary) px-4 py-2 text-sm font-semibold text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)">
               عرض صفحة الجدة
               <FiArrowLeft size={16} aria-hidden="true" />
             </Link>
