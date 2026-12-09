@@ -3,7 +3,7 @@ import { FiPlusCircle } from 'react-icons/fi'
 import Button from '../../../components/common/Button'
 import { useWalletDeposit } from '../../../hooks/useWallet'
 
-const quickAmounts = [25000, 50000, 100000]
+const quickAmounts = [25, 50, 100]
 const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 const formatAmount = amount => formatter.format(amount) + ' SYP'
 const outlineClass = 'min-h-11 rounded-xl border border-(--color-border-soft) px-4 hover:bg-(--color-surface-warm-2) disabled:opacity-50'
