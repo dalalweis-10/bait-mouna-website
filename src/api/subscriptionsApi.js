@@ -41,6 +41,7 @@ export const getSubscriptionMeals = async (signal) => {
     return {
       id: item.id,
       name: item.name,
+      image: item.image ?? item.imageUrl,
       grandmotherName: item.grandMotherName ?? item.grandmotherName ?? item.grandMother?.fullName ?? '',
       price: Math.round(amount * 100),
       limit: Math.min(99, Number(item.stockQuantity)),
