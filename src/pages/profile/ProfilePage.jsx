@@ -108,8 +108,8 @@ function ConnectedProfile({ userId }) {
       {update.isError && editing && <p role="alert" className="container pt-4 text-red-800">{getError(update.error)}</p>}
       {avatarError && <p role="alert" className="container pt-4 text-red-800">{avatarError}</p>}
 
-      <div className="container grid max-w-5xl items-start gap-4 py-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-6 md:py-9">
-        <nav aria-label="أقسام الحساب" className="grid gap-2 rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) p-2 shadow-sm sm:grid-cols-2 md:grid-cols-1 md:p-3">
+      <div className="container grid max-w-5xl items-start gap-3 py-4 sm:gap-4 sm:py-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-6 md:py-9">
+        <nav aria-label="أقسام الحساب" className="grid max-sm:grid-cols-2 gap-2 rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) p-2 shadow-sm sm:grid-cols-2 md:grid-cols-1 md:p-3">
           <span aria-current="page" className={navClass + ' bg-(--color-primary) text-white'}>
             <FiUser aria-hidden="true" /> معلوماتي الشخصية
           </span>

@@ -53,7 +53,7 @@ const grandmothersListUrl = grandmothersApiBase.endsWith('/api')
   ? `${grandmothersApiBase}/grandmas`
   : `${grandmothersApiBase}/api/grandmas`
 
-function mapGrandmother({ id, fullName, profile, _count }) {
+function mapGrandmother({ id, fullName, profile, _count, rating }) {
   return {
     id,
     name: fullName,
@@ -61,7 +61,7 @@ function mapGrandmother({ id, fullName, profile, _count }) {
     image: profile?.avatarUrl
       ? new URL(profile.avatarUrl, grandmothersListUrl).href
       : null,
-    rating: null,
+    rating: rating ?? profile?.rating ?? null,
     itemCount: _count?.items ?? 0,
   }
 }

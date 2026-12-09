@@ -18,7 +18,7 @@ const icon = 'grid size-10 place-items-center rounded-full border border-(--colo
 export default function Footer() {
   return (
     <footer dir="rtl" className="mt-(--section-spacing) border-t border-(--color-divider-warm) bg-(--color-surface-warm-2)">
-      <div className="container grid gap-x-8 gap-y-7 py-8 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_0.95fr_1.15fr] lg:py-10">
+      <div className="container grid grid-cols-2 gap-x-3 gap-y-4 py-5 sm:gap-x-8 sm:gap-y-7 sm:py-8 lg:grid-cols-[1.25fr_0.85fr_0.95fr_1.15fr] lg:py-10">
         <div>
           <Link to="/" className="inline-flex items-center">
   <img

@@ -240,7 +240,7 @@ function LocalProductDetails() {
   }
 
   return (
-    <main dir="rtl" className="pt-6 sm:pt-8">
+    <main dir="rtl" className="pt-3 sm:pt-8">
       <div className="container">
         <nav
           className="mb-5 flex flex-wrap gap-2 text-sm sm:mb-6"
@@ -253,7 +253,7 @@ function LocalProductDetails() {
           <span aria-current="page">{product.name}</span>
         </nav>
 
-        <div className="mx-auto mb-10 grid max-w-5xl overflow-hidden rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) sm:mb-12 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="mx-auto mb-5 grid sm:mb-10 max-w-5xl overflow-hidden rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) sm:mb-12 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="aspect-[4/3] bg-(--color-surface-warm-2) md:relative md:aspect-auto">
             {image ? (
               <img

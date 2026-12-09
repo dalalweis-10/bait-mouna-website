@@ -228,7 +228,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div dir="rtl" className="bg-(--color-background) py-8 text-(--color-text) md:py-12">
+    <div dir="rtl" className="bg-(--color-background) max-sm:py-4 py-8 text-(--color-text) md:py-12">
       <div className="container">
         {draft.occasion && (
           <button
@@ -242,8 +242,8 @@ export default function CheckoutPage() {
 
         <h1 className="mb-6 mt-4 font-heading text-3xl md:text-5xl">تأكيد الطلب</h1>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="grid gap-5">
+        <div className="grid items-start gap-3 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="grid gap-3 sm:gap-5">
             {draft.internationalShipping && (
             <section className="mb-5 rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) p-5">
               <h2 className="mb-2 font-heading text-2xl">الشحن الدولي</h2>

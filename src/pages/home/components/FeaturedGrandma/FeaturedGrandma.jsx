@@ -49,19 +49,19 @@ export default function FeaturedGrandma({ grandmother }) {
           جدة الشهر
         </h2>
 
-        <article className="flex flex-col gap-(--space-6) rounded-(--radius-xl) bg-(--color-surface) p-(--space-3) shadow-(--shadow-card) md:flex-row md:items-center md:gap-(--space-10) md:p-(--space-4)">
+        <article className="flex flex-col gap-3 sm:gap-(--space-6) rounded-(--radius-xl) bg-(--color-surface) p-(--space-3) shadow-(--shadow-card) md:flex-row md:items-center md:gap-(--space-10) md:p-(--space-4)">
           {image && (
-            <img src={image} alt={name} className="aspect-square w-full rounded-(--radius-lg) object-cover md:w-[300px] md:shrink-0 lg:w-[340px]" />
+            <img src={image} alt={name} className="aspect-[4/3] w-full max-sm:max-h-48 sm:aspect-square rounded-(--radius-lg) object-cover md:w-[300px] md:shrink-0 lg:w-[340px]" />
           )}
 
           <div className="flex-1 md:pe-(--space-6)">
             <h3 className="text-[length:var(--font-h4)] leading-[1.4]">{name}</h3>
-            <hr className="my-(--space-4) border-(--color-border)" />
+            <hr className="my-2 sm:my-(--space-4) border-(--color-border)" />
             <p className="text-[length:var(--font-body-small)] leading-[2] text-(--color-text-secondary)">
               {bio}
             </p>
 
-            <Link to={'/grandmothers/' + id} className="mt-5 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-(--color-primary) px-4 py-2 text-sm font-semibold text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)">
+            <Link to={'/grandmothers/' + id} className="mt-5 mr-auto flex min-h-11 w-fit items-center gap-2 rounded-xl bg-(--color-primary) px-4 py-2 text-sm font-semibold text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)">
               عرض صفحة الجدة
               <FiArrowLeft size={16} aria-hidden="true" />
             </Link>

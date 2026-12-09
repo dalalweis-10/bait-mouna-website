@@ -3,7 +3,7 @@ export default function GrandmothersIntro() {
     <section className="container pt-(--space-10) text-center md:pt-(--space-12)">
       <p className="flex items-center justify-center gap-(--space-2) text-[length:var(--font-caption)] text-(--color-accent)">
         <span className="size-1 rounded-full bg-(--color-accent)" aria-hidden="true" />
-        حكايات من قلب البيت الشامي
+        حكايات من قلب البيت السوري
         <span className="size-1 rounded-full bg-(--color-accent)" aria-hidden="true" />
       </p>
 

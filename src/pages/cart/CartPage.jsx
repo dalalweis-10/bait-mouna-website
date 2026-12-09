@@ -23,7 +23,7 @@ export default function CartPage() {
   const isOccasion = searchParams.get('type') === 'occasion'
 
   return (
-    <div dir="rtl" className="bg-(--color-background) py-8 text-(--color-text) md:py-12">
+    <div dir="rtl" className="bg-(--color-background) max-sm:py-4 py-8 text-(--color-text) md:py-12">
       <div className="container">
         {isOccasion && (
           <Link to="/occasions" className="text-(--color-primary) underline">

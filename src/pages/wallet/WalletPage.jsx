@@ -27,15 +27,15 @@ function ConnectedWallet({ userId }) {
   const returnTo = hasOrder ? '/checkout' : subscriptionId ? '/subscriptions/mine/' + subscriptionId : '/profile'
 
   return (
-    <main dir="rtl" className="bg-(--color-background) py-8 text-(--color-text) sm:py-12">
-      <div className="container grid max-w-5xl gap-5">
+    <main dir="rtl" className="bg-(--color-background) max-sm:py-4 py-8 text-(--color-text) sm:py-12">
+      <div className="container grid max-w-5xl gap-3 sm:gap-5">
         <Link to={returnTo} state={hasOrder ? { orderDraft: order, paymentMethod: 'WALLET', delivery: state?.delivery } : undefined}
           className="justify-self-start text-sm font-semibold text-(--color-primary-dark) hover:underline">
           {hasOrder ? 'العودة لتأكيد الطلب' : subscriptionId ? 'العودة إلى الاشتراك' : 'العودة إلى الملف الشخصي'}
         </Link>
         <h1 className="font-heading text-3xl sm:text-4xl">محفظتي</h1>
         <div className={'grid items-start gap-5 ' + (subscriptionId || hasOrder ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)]' : '')}>
-          <div className="grid gap-5">
+          <div className="grid gap-3 sm:gap-5">
             <section aria-labelledby="wallet-balance" className="rounded-2xl bg-(--color-primary-dark) p-5 text-white sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <h2 id="wallet-balance" className="font-heading text-xl">الرصيد الحالي</h2>
