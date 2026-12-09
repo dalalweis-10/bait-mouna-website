@@ -28,7 +28,7 @@ export default function HomePage() {
   const { grandmother, boxes } = useHome()
 
   return (
-    <main>
+    <main className="max-sm:[&_.section]:!py-4">
       <HeroSection />
       {grandmother.data ? (
         <FeaturedGrandma grandmother={grandmother.data} />

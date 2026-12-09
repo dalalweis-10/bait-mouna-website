@@ -46,19 +46,19 @@ export default function HowItWorks({ steps = DEFAULT_STEPS }) {
           </p>
         </header>
 
-        <div className="relative mt-(--space-10)">
+        <div className="relative mt-4 sm:mt-(--space-10)">
           <div
             className="absolute inset-x-[12.5%] top-7 hidden border-t border-dashed border-(--color-divider-warm) lg:block"
             aria-hidden="true"
           />
 
-          <ol className="relative grid grid-cols-1 gap-(--space-8) sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="relative grid grid-cols-2 gap-3 sm:gap-(--space-8) lg:grid-cols-4">
             {steps.map((step, index) => {
               const Icon = step.icon
               return (
                 <li key={step.id} className="flex flex-col items-center text-center">
                   <div className="relative">
-                    <span className="relative z-10 flex size-14 items-center justify-center rounded-full border border-(--color-border-soft) bg-(--color-surface-warm-2) text-(--color-icon-primary)">
+                    <span className="relative z-10 flex size-10 sm:size-14 items-center justify-center rounded-full border border-(--color-border-soft) bg-(--color-surface-warm-2) text-(--color-icon-primary)">
                       <Icon size={24} aria-hidden="true" />
                     </span>
                     <span
@@ -81,7 +81,7 @@ export default function HowItWorks({ steps = DEFAULT_STEPS }) {
           </ol>
         </div>
 
-        <div className="mt-(--space-10) text-center">
+        <div className="mt-4 sm:mt-(--space-10) text-center">
           <Link
             to="/grandmothers"
             className="interactive-button inline-flex h-11 items-center justify-center rounded-(--radius-md) bg-(--color-primary) px-(--space-8) text-[length:var(--font-label-2)] text-(--color-on-primary) hover:bg-(--color-primary-dark)"

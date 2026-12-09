@@ -14,20 +14,20 @@ function BoxCard({ box }) {
         </div>
       )}
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-2 p-2 sm:p-4">
         {box.grandmaName && (
           <p className="flex items-center gap-2 text-sm text-(--color-text-secondary)">
             <FiEdit2 size={14} aria-hidden="true" />
             من إعداد {box.grandmaName}
           </p>
         )}
-        <h3 className="text-xl">{box.name}</h3>
-        <p className="text-sm leading-loose">{box.description}</p>
+        <h3 className="text-sm sm:text-xl">{box.name}</h3>
+        <p className="text-xs leading-relaxed sm:text-sm sm:leading-loose">{box.description}</p>
 
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-2 sm:gap-3 sm:pt-4">
           <Link
             to={`/products/${box.id}`}
-            className="interactive-button rounded-full bg-(--color-primary) px-(--space-4) py-(--space-2) text-[length:var(--font-caption)] text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark)"
+            className="interactive-button inline-flex min-h-11 items-center rounded-full bg-(--color-primary) px-2 py-(--space-2) sm:px-(--space-4) text-[length:var(--font-caption)] text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark)"
           >
             اكتشف الصندوق
           </Link>
@@ -57,7 +57,7 @@ export default function ProductsSection({ products }) {
           </Link>
         </header>
 
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-2 sm:gap-6 lg:grid-cols-3">
           {products.map((box) => (
             <li key={box.id} className="w-full max-w-[18rem]"><BoxCard box={box} /></li>
           ))}

@@ -15,8 +15,8 @@ function Ornament() {
 export default function TableBanner() {
   return (
     <section dir="rtl" className="container section" aria-labelledby="table-banner-title">
-      <div className="grid items-center gap-6 rounded-(--radius-xl) bg-(--color-surface) p-4 md:grid-cols-[1.15fr_1fr] md:p-6">
-        <div className="grid justify-items-center gap-5 px-3 py-5 text-center md:gap-7">
+      <div className="grid items-center gap-2 sm:gap-6 rounded-(--radius-xl) bg-(--color-surface) p-4 md:grid-cols-[1.15fr_1fr] md:p-6">
+        <div className="grid justify-items-center gap-3 px-2 py-3 sm:gap-5 sm:px-3 sm:py-5 text-center md:gap-7">
           <Ornament />
           <h2 id="table-banner-title" className="text-[length:var(--font-h4)] leading-snug">
             اللمّة بتحلى على سفرة النملية
@@ -31,7 +31,7 @@ export default function TableBanner() {
           <Ornament />
         </div>
         <img src={image} alt="سفرة شامية بأطباق ومونة بيتية" loading="lazy"
-          className="aspect-[4/3] w-full rounded-(--radius-lg) object-cover object-[50%_40%]" />
+          className="aspect-[4/3] w-full max-sm:max-h-48 rounded-(--radius-lg) object-cover object-[50%_40%]" />
       </div>
     </section>
   )

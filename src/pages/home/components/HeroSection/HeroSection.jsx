@@ -14,7 +14,7 @@ export default function HeroSection({ title = DEFAULT_TITLE, description = DEFAU
       />
       <div className="hero-scrim absolute inset-0" aria-hidden="true" />
 
-      <div className="container relative flex min-h-[340px] items-center py-(--space-10) md:min-h-[440px]">
+      <div className="container relative flex min-h-[250px] sm:min-h-[340px] items-center py-6 sm:py-(--space-10) md:min-h-[440px]">
         <div className="max-w-[520px]">
           <h1 id="hero-title" className="text-[length:var(--font-h2)] leading-[1.35]">
             {title}
