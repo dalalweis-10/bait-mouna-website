@@ -48,17 +48,17 @@ function CustomBoxItemCard({ product, selectedItem, boxIsFull, onAdd, onQuantity
 
   return (
     <article className="interactive-card flex h-full min-w-0 flex-col overflow-hidden rounded-(--radius-xl) border border-(--color-border-soft) bg-(--color-surface)">
-      <ProductThumbnail item={product} className="aspect-[4/3] w-full" />
+      <ProductThumbnail item={product} className="aspect-[4/3] w-full max-sm:aspect-video" />
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <h3 className="font-heading text-2xl leading-snug">{product.name}</h3>
+      <div className="flex flex-1 flex-col gap-2 p-2 sm:gap-3 sm:p-4">
+        <h3 className="font-heading text-base leading-snug sm:text-2xl">{product.name}</h3>
         {product.description && (
-          <p className="mb-auto text-sm leading-relaxed text-(--color-text-secondary)">
+          <p className="mb-auto text-xs leading-relaxed sm:text-sm text-(--color-text-secondary)">
             {product.description}
           </p>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--color-border-soft) pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--color-border-soft) pt-2 sm:pt-3">
           <div className="text-sm text-(--color-text-secondary)">
             {size ? (
               <span>الحجم {sizeLabels[size] ?? size}</span>
@@ -97,7 +97,7 @@ function CustomBoxItemCard({ product, selectedItem, boxIsFull, onAdd, onQuantity
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <bdi dir="ltr" className="font-bold text-(--color-accent)">
+          <bdi dir="ltr" className="font-bold text-[#92572F]">
             {product.price} $
           </bdi>
           <Button
@@ -507,7 +507,7 @@ export default function CustomBoxPage() {
             ) : products.length === 0 ? (
               <p>ما في أصناف متاحة لهالمتجر حاليًا.</p>
             ) : visibleProducts.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
               {visibleProducts.map(product => {
                 return (
                   <CustomBoxItemCard
