@@ -258,40 +258,22 @@
   .namliya-intro__logo-finish { opacity: 1; }
 }
 
-/* Draw the original Namliya logo */
 .namliya-intro__emblem {
-  width: min(74vw, calc(var(--space-12) * 7));
+  width: min(64vw, 15rem);
   aspect-ratio: auto;
 }
 .namliya-intro__emblem h1 { width: 100%; line-height: 0; }
-.namliya-exact-logo { display: block; width: 100%; height: auto; overflow: visible; }
-.namliya-exact-logo__ink {
-  fill: none;
-  stroke: var(--color-primary-dark);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  animation: namliya-trace-clear 450ms 2.4s ease both;
+.namliya-exact-logo { display: block; width: 100%; height: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .namliya-exact-logo {
+    animation: namliya-wordmark-reveal 1.6s ease-out both;
+  }
 }
-.namliya-exact-logo__ink path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: namliya-trace-line 1.1s ease-in-out forwards;
-}
-.namliya-exact-logo__ink .namliya-exact-logo__lid { animation-delay: .35s; }
-.namliya-exact-logo__ink .namliya-exact-logo__detail { animation-delay: .65s; }
-.namliya-exact-logo__ink .namliya-exact-logo__word { animation-delay: 1s; }
-.namliya-exact-logo__ink .namliya-exact-logo__dots { animation-delay: 1.55s; }
-.namliya-exact-logo__color {
-  opacity: 0;
-  animation: namliya-trace-color 500ms 2.3s ease forwards;
-}
-@keyframes namliya-trace-line { to { stroke-dashoffset: 0; } }
-@keyframes namliya-trace-color { to { opacity: 1; } }
-@keyframes namliya-trace-clear { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .namliya-exact-logo__ink { opacity: 0; }
-  .namliya-exact-logo__color { opacity: 1; }
+
+@keyframes namliya-wordmark-reveal {
+  from { clip-path: inset(0 0 0 100%); opacity: 0; }
+  to { clip-path: inset(0); opacity: 1; }
 }
 
 /* Single-layer intro fade */
