@@ -37,7 +37,7 @@ export default function GrandmotherCard({ grandmother }) {
   const rating = demoRatings[(Number(id) || 0) % demoRatings.length] ?? '4.8'
 
   return (
-    <article className="interactive-card flex h-full w-full flex-col rounded-t-[50cqw] rounded-b-(--radius-xl) border border-(--color-border-soft) bg-(--color-surface-warm) p-(--space-3)">
+    <article className="max-sm:p-2! max-sm:[&_h3]:text-sm! max-sm:[&_p]:text-xs! max-sm:[&_a]:min-h-11 max-sm:[&_a]:px-2! interactive-card flex h-full w-full flex-col rounded-t-[50cqw] rounded-b-(--radius-xl) border border-(--color-border-soft) bg-(--color-surface-warm) p-(--space-3)">
       <div className="relative">
         <GrandmotherAvatar key={image} image={image} />
         {(

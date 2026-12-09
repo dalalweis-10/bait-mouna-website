@@ -35,7 +35,7 @@ export default function GrandmothersGrid({ grandmothers = [], onClearSearch }) {
           )}
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-x-(--space-6) gap-y-(--space-10) sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid max-sm:grid-cols-2 max-sm:gap-2 gap-x-(--space-6) gap-y-(--space-10) sm:grid-cols-2 lg:grid-cols-3">
           {grandmothers.map((grandmother) => (
             <li
               key={grandmother.id}
