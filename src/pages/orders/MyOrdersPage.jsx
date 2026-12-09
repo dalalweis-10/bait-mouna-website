@@ -4,7 +4,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import Button from '../../components/common/Button'
 import { cancelOrder, getMyOrders, getOrderDetails } from '../../api/ordersApi'
 import { useSession } from '../../hooks/useAuth'
-import { giftPackaging } from '../occasions-gifts/components/GiftFields/GiftFields'
+import { giftPackaging } from '../occasions-gifts/components/GiftFields/gift-packaging'
 
 const statuses = new Map([
   ['PENDING', 'قيد الانتظار'],

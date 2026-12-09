@@ -1,4 +1,4 @@
-import { giftPackaging } from '../../../occasions-gifts/components/GiftFields/GiftFields'
+import { giftPackaging } from '../../../occasions-gifts/components/GiftFields/gift-packaging'
 
 export default function OrderSummary({ items, occasion, gift }) {
   const hasPrices = items.length > 0 && items.every(item =>
@@ -8,14 +8,15 @@ export default function OrderSummary({ items, occasion, gift }) {
     Number(item.price) >= 0
   )
 
-  const subtotal = hasPrices
-    ? items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0)
-    : null
+  const totals = new Map()
+  if (hasPrices) {
+    for (const { currency, price, quantity } of items) {
+      totals.set(currency, (totals.get(currency) ?? 0) + Number(price) * quantity)
+    }
+  }
 
-  const formatPrice = value =>
-    new Intl.NumberFormat('en-US', {
-      maximumFractionDigits: 2,
-    }).format(value)
+  const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
+  const formatPrice = (value, currency) => [formatter.format(value), currency].filter(Boolean).join(' ')
   return (
     <section
       aria-labelledby="order-summary-title"
@@ -24,7 +25,7 @@ export default function OrderSummary({ items, occasion, gift }) {
       <h2 id="order-summary-title" className="font-heading text-2xl">ملخّص الطلب</h2>
 
       <ul className="mt-4 divide-y divide-(--color-border)">
-        {items.map(({ id, name, quantity, unit, contents, price }) => (
+        {items.map(({ id, name, quantity, unit, contents, price, currency }) => (
           <li key={id} className="flex items-start justify-between gap-3 py-3">
             <div className="min-w-0">
               <span>{name}</span>
@@ -38,7 +39,7 @@ export default function OrderSummary({ items, occasion, gift }) {
               <span>{quantity} {unit}</span>
               {hasPrices && (
                 <strong className="text-(--color-primary)">
-                  {formatPrice(Number(price) * quantity)}
+                  <bdi dir="ltr">{formatPrice(Number(price) * quantity, currency)}</bdi>
                 </strong>
               )}
             </div>
@@ -48,15 +49,20 @@ export default function OrderSummary({ items, occasion, gift }) {
 
       {hasPrices && (
         <div className="mt-4 grid gap-2 border-t border-(--color-border) pt-4">
-          <div className="flex items-center justify-between gap-3 font-bold">
+          {!occasion && (
+            <div className="flex flex-wrap justify-between gap-x-3 text-sm text-(--color-text-secondary)">
+              <span>رسوم التوصيل</span>
+              <span>غير متوفرة حاليًا</span>
+            </div>
+          )}
+          <div className="flex items-start justify-between gap-3 font-bold">
             <span>إجمالي المنتجات</span>
-            <bdi className="text-xl text-(--color-primary)">
-              {formatPrice(subtotal)}
-            </bdi>
+            <div className="grid gap-1 text-xl text-(--color-primary)">
+              {Array.from(totals, ([currency, total]) => (
+                <bdi key={currency ?? ''} dir="ltr">{formatPrice(total, currency)}</bdi>
+              ))}
+            </div>
           </div>
-          <p className="text-sm text-(--color-text-secondary)">
-            لا يشمل أي رسوم إضافية محتملة.
-          </p>
         </div>
       )}
 

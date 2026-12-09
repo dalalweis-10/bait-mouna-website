@@ -2,11 +2,21 @@ import useCart, { dismissCartAddition, useCartAddition } from '../hooks/useCart'
 import { useLogout, useSession } from '../hooks/useAuth'
 import { NAV_LINKS } from './navigationLinks'
 import { FiUser } from 'react-icons/fi'
-import { useEffect, useRef, useState } from 'react'
+import { LuDoorOpen } from 'react-icons/lu'
+import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { FiBox, FiLogOut, FiMenu, FiX } from 'react-icons/fi'
+import { FiBox, FiCalendar, FiGift, FiGlobe, FiHome, FiUsers } from 'react-icons/fi'
 
 
+
+const mobileLinks = {
+  home: { icon: FiHome, label: 'الرئيسية' },
+  grandmothers: { icon: FiUsers, label: 'الجدات' },
+  boxes: { icon: FiBox, label: 'الصناديق' },
+  subscriptions: { icon: FiCalendar, label: 'الاشتراكات' },
+  occasions: { icon: FiGift, label: 'المناسبات' },
+  international: { icon: FiGlobe, label: 'الشحن' },
+}
 
 const LOGIN_PATH = '/login'
 const ORDERS_PATH = '/cart'
@@ -17,7 +27,6 @@ const linkClass = ({ isActive }) =>
   }`
 
 export default function Header() {
-  const [menuOpen, setMenuOpen] = useState(false)
   const session = useSession()
   const logout = useLogout()
   const items = useCart()
@@ -35,18 +44,16 @@ export default function Header() {
     const quantity = Number(item?.quantity ?? 1)
     return Number.isFinite(quantity) && quantity > 0 ? total + quantity : total
   }, 0)
-  const closeMenu = () => setMenuOpen(false)
 
   return (
     <header className="relative z-30 border-b border-(--color-border-soft) bg-(--color-surface)">
       <div className="container flex h-[56px] items-stretch justify-between gap-2 md:h-[60px] lg:gap-4">
         <Link
           to="/"
-          onClick={closeMenu}
           aria-label="الصفحة الرئيسية"
           className="flex w-20 shrink-0 items-center justify-start sm:w-24"
         >
-          <img src={import.meta.env.BASE_URL + 'namlia-header-logo.png'} alt="" className="h-10 w-full object-contain object-right md:h-11" />
+          <img src={import.meta.env.BASE_URL + 'namliya-wordmark.png'} alt="" className="h-10 w-full object-contain object-right md:h-11" />
         </Link>
 
         <nav
@@ -77,7 +84,6 @@ export default function Header() {
           {session && (
             <Link
               to="/profile"
-              onClick={closeMenu}
               title="حسابي"
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full lg:w-auto lg:px-3 text-(--color-icon-primary) hover:bg-(--color-surface-warm-2)"
             >
@@ -87,8 +93,9 @@ export default function Header() {
           )}
           {session ? (
             <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending}
-              className="max-lg:hidden! hidden whitespace-nowrap rounded-full border border-(--color-primary) px-3 py-2 text-sm text-(--color-primary) hover:bg-(--color-surface-warm-2) disabled:opacity-70 lg:inline-flex">
-              تسجيل الخروج
+              aria-label="تسجيل الخروج" title="تسجيل الخروج"
+              className="interactive-button inline-flex h-9 w-9 items-center justify-center rounded-full text-(--color-icon-primary) hover:bg-(--color-surface-warm-2) disabled:opacity-70">
+              <LuDoorOpen size={20} aria-hidden="true" />
             </button>
           ) : (
             <Link
@@ -99,52 +106,24 @@ export default function Header() {
             </Link>
           )}
 
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-expanded={menuOpen}
-            aria-controls={menuOpen ? 'mobile-navigation' : undefined}
-            aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--color-background) text-(--color-icon-primary) lg:hidden"
-          >
-            {menuOpen ? <FiX size={24} /> : <FiMenu size={24} />}
-          </button>
         </div>
       </div>
 
-      {menuOpen && (
-        <nav
-          id="mobile-navigation"
-          className="absolute inset-x-3 top-[calc(100%+0.5rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-(--color-border-soft) bg-(--color-surface) shadow-(--shadow-card) lg:hidden"
-          aria-label="قائمة الموبايل"
-        >
-          <div className="flex flex-col gap-1 p-2">
-            {NAV_LINKS.map((item) => (
-              <NavLink
-                key={item.id}
-                to={item.to} end={item.to === '/'}
-                onClick={closeMenu}
-                className={(state) => `rounded-xl px-4 py-2.5 ${state.isActive ? 'bg-(--color-background)' : 'hover:bg-(--color-background)'} ${linkClass(state)}`}
-              >
-                {item.label}
+      <nav aria-label="التنقل على الموبايل" className="fixed inset-x-0 bottom-0 z-30 border-t border-(--color-border-soft) bg-(--color-surface) pb-[env(safe-area-inset-bottom)] shadow-(--shadow-card) lg:hidden">
+        <div className="mx-auto grid h-16 max-w-2xl grid-cols-6 items-stretch px-1">
+          {NAV_LINKS.map((item) => {
+            const { icon: Icon, label } = mobileLinks[item.id]
+            return (
+              <NavLink key={item.id} to={item.to} end={item.to === '/'} aria-label={item.label}
+                className={({ isActive }) => 'flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-[11px] leading-tight ' +
+                  (isActive ? 'bg-(--color-surface-warm-2) font-bold text-(--color-primary-dark)' : 'text-(--color-on-secondary)')}>
+                <Icon size={20} aria-hidden="true" />
+                <span>{label}</span>
               </NavLink>
-            ))}
-            {session && (
-              <div className="mt-1 border-t border-(--color-border-soft) pt-2">
-                <button
-                  type="button"
-                  onClick={() => logout.mutate(undefined, { onSuccess: closeMenu })}
-                  disabled={logout.isPending}
-                  className="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-start text-sm text-red-800 hover:bg-red-50 disabled:opacity-70"
-                >
-                  <FiLogOut aria-hidden="true" />
-                  تسجيل الخروج
-                </button>
-              </div>
-            )}
-          </div>
-        </nav>
-      )}
+            )
+          })}
+        </div>
+      </nav>
 
       <div className="fixed end-(--page-padding) top-[calc(56px+var(--space-2))] z-40 w-[min(20rem,calc(100%-2*var(--page-padding)))] md:top-[calc(60px+var(--space-2))]" dir="rtl">
         <p role="status" className="sr-only">

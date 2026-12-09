@@ -13,6 +13,7 @@ export default function InternationalOrdersPage() {
   const [shopId, setShopId] = useState('')
   const [quantities, setQuantities] = useState({})
   const [countryCode, setCountryCode] = useState('')
+  const [showRecipient, setShowRecipient] = useState(false)
   const [phoneError, setPhoneError] = useState('')
   const phonePrefix = shippingPhonePrefixes[countryCode]
 
@@ -44,7 +45,7 @@ export default function InternationalOrdersPage() {
 
   function reviewOrder(event) {
     event.preventDefault()
-    if (!items.length) return
+    if (!items.length || !countryCode || !showRecipient) return
 
     const fields = new FormData(event.currentTarget)
     const country = shippingCountries.find(entry => entry.code === fields.get('country'))
@@ -139,30 +140,43 @@ export default function InternationalOrdersPage() {
               </select>
             </label>
 
-            <label className="grid gap-1">
-              المدينة
-              <input name="city" required pattern=".*\S.*" autoComplete="address-level2" className={fieldClass} />
-            </label>
+            {countryCode && (
+              <div className="grid gap-4">
+                <label className="grid gap-1">
+                  المدينة
+                  <input name="city" required pattern=".*\S.*" autoComplete="address-level2" className={fieldClass} />
+                </label>
+    
+                <label className="grid gap-1">
+                  العنوان
+                  <input name="address" required pattern=".*\S.*" autoComplete="street-address" className={fieldClass} />
+                </label>
 
-            <label className="grid gap-1">
-              العنوان
-              <input name="address" required pattern=".*\S.*" autoComplete="street-address" className={fieldClass} />
-            </label>
+                <label className="flex h-11 cursor-pointer items-center justify-between gap-3 rounded-xl border border-(--color-border-soft) px-3 text-sm font-semibold">
+                  <input type="checkbox" role="switch" checked={showRecipient}
+                    onChange={event => setShowRecipient(event.target.checked)} className="peer sr-only" />
+                  بيانات المستلم
+                  <span aria-hidden="true" className="relative h-6 w-11 shrink-0 rounded-full bg-(--color-border) after:absolute after:start-1 after:top-1 after:size-4 after:rounded-full after:bg-(--color-surface) after:transition-all peer-checked:bg-(--color-primary) peer-checked:after:start-6 peer-focus-visible:ring-2 peer-focus-visible:ring-(--color-primary)" />
+                </label>
 
-            <label className="grid gap-1">
-              اسم المستلم
-              <input name="recipientName" required pattern=".*\S.*" autoComplete="name" className={fieldClass} />
-            </label>
-
-            <label className="grid gap-1">
-              رقم هاتف المستلم
-              <div dir="ltr" className="flex items-center gap-2">
-                {phonePrefix && <span className="shrink-0 rounded-lg bg-(--color-surface-warm-2) px-3 py-2 font-semibold">{phonePrefix}</span>}
-                <input name="recipientPhone" type="tel" required autoComplete="tel-national"
-                  className={fieldClass} onChange={() => setPhoneError('')} />
+                <div className={showRecipient ? 'grid gap-4' : 'hidden'}>
+                  <label className="grid gap-1">
+                    اسم المستلم
+                    <input name="recipientName" required pattern=".*\S.*" autoComplete="name" className={fieldClass} />
+                  </label>
+      
+                  <label className="grid gap-1">
+                    رقم هاتف المستلم
+                    <div dir="ltr" className="flex items-center gap-2">
+                      {phonePrefix && <span className="shrink-0 rounded-lg bg-(--color-surface-warm-2) px-3 py-2 font-semibold">{phonePrefix}</span>}
+                      <input name="recipientPhone" type="tel" required autoComplete="tel-national"
+                        className={fieldClass} onChange={() => setPhoneError('')} />
+                    </div>
+                    {phoneError && <span role="alert" className="text-sm">{phoneError}</span>}
+                  </label>
+                </div>
               </div>
-              {phoneError && <span role="alert" className="text-sm">{phoneError}</span>}
-            </label>
+            )}
 
             <div className="grid gap-2 border-t border-(--color-border-soft) pt-4">
               <h2 className="font-heading text-xl">ملخّص الشحن</h2>
@@ -171,7 +185,7 @@ export default function InternationalOrdersPage() {
               <p className="text-sm text-(--color-text-secondary)">الجدة بترفق وصفة مكتوبة مع الطلب.</p>
             </div>
 
-            <button type="submit" disabled={!itemCount} className="min-h-11 rounded-full bg-(--color-primary) px-4 text-(--color-on-primary) hover:bg-(--color-primary-dark) disabled:opacity-50">
+            <button type="submit" disabled={!itemCount || !countryCode || !showRecipient} className="min-h-11 rounded-full bg-(--color-primary) px-4 text-(--color-on-primary) hover:bg-(--color-primary-dark) disabled:opacity-50">
               متابعة لتأكيد الطلب
             </button>
           </form>

@@ -1,19 +1,29 @@
 import Button from '../../../components/common/Button'
 import { dayLabel, total } from '../subscriptionData'
+import SubscriptionMealImage from './SubscriptionMealImage'
 
 export default function SubscriptionSchedule({ days, editLink, catalog, formatPrice }) {
   return (
-    <ul className="divide-y divide-(--color-border-soft)">
+    <ul className="grid gap-x-6 sm:grid-cols-2">
       {days.map(({ date, items }, index) => {
         const to = editLink?.(date, index)
+        const meals = catalog.filter(meal => items[meal.id] > 0)
+
         return (
-          <li key={date} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div>
-              <h2 className="text-lg">{dayLabel(date)}</h2>
-              <p className="text-sm">{catalog.filter((meal) => items[meal.id]).map((meal) => meal.name + ' × ' + items[meal.id]).join('، ')}</p>
+          <li key={date} className="flex min-w-0 flex-wrap items-start justify-between gap-3 border-b border-(--color-border-soft) py-3 last:border-b-0">
+            <div className="min-w-0 flex-1">
+              <h2 className="mb-2 text-base">{dayLabel(date)}</h2>
+              <ul className="grid gap-2">
+                {meals.map(meal => (
+                  <li key={meal.id} className="flex items-center gap-2 text-sm text-(--color-on-secondary)">
+                    <SubscriptionMealImage src={meal.image} fallback={meal.localImage} compact />
+                    <span>{meal.name} × {items[meal.id]}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="flex items-center gap-3">
-              <strong>{formatPrice(total(items, catalog))}</strong>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <strong><bdi>{formatPrice(total(items, catalog))}</bdi></strong>
               {to && <Button variant="outline" to={to}>عدّل</Button>}
             </div>
           </li>

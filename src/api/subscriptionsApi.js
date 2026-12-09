@@ -27,6 +27,40 @@ async function getCatalogRows(path, params, signal) {
   }
 }
 
+const mealPhotos = [
+  [/بامي[ةه]/, 'okra'],
+  [/شاكري[ةه]/, 'shakriyeh'],
+  [/شورب[ةه].*سمك/, 'fish-soup'],
+  [/صيادي[ةه]/, 'sayadieh'],
+  [/بطاطا.*لحم/, 'potato-meat'],
+  [/سمك.*طحين[ةه]/, 'tahini-fish'],
+  [/فاصولياء?.*زيت/, 'green-beans'],
+  [/فت[ةه].*حمص/, 'chickpea-fatteh'],
+  [/كباب.*كرز/, 'cherry-kebab'],
+]
+
+const mealImageFiles = import.meta.glob('../assets/subscription-meals/*.jpg', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+})
+
+function localMealImage(name = '') {
+  const cleanName = name.normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g, '')
+  const file = mealPhotos.find(([pattern]) => pattern.test(cleanName))?.[1]
+  return mealImageFiles['../assets/subscription-meals/' + file + '.jpg'] ?? null
+}
+
+function subscriptionMealImageUrl(path) {
+  if (typeof path !== 'string' || !path.trim()) return null
+  try {
+    const url = new URL(path, axiosInstance.defaults.baseURL + '/')
+    return ['https:', 'http:'].includes(url.protocol) ? url.href : null
+  } catch {
+    return null
+  }
+}
+
 export const getSubscriptionMeals = async (signal) => {
   const categories = await getCatalogRows('/categories', {}, signal)
   const category = categories.find(({ type }) => ['طبخات', 'الطبخات'].includes(type?.trim()))
@@ -41,7 +75,8 @@ export const getSubscriptionMeals = async (signal) => {
     return {
       id: item.id,
       name: item.name,
-      image: item.image ?? item.imageUrl,
+      localImage: localMealImage(item.name ?? ''),
+      image: subscriptionMealImageUrl(item.image || item.imageUrl),
       grandmotherName: item.grandMotherName ?? item.grandmotherName ?? item.grandMother?.fullName ?? '',
       price: Math.round(amount * 100),
       limit: Math.min(99, Number(item.stockQuantity)),

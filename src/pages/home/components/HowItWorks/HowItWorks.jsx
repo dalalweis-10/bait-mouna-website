@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { FiHeart, FiPackage, FiTruck, FiUsers } from 'react-icons/fi'
 
@@ -29,16 +30,42 @@ const DEFAULT_STEPS = [
 ]
 
 export default function HowItWorks({ steps = DEFAULT_STEPS }) {
-  if (!steps.length) return null
+  const sectionRef = useRef(null)
+  const hasSteps = steps.length > 0
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let animation
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+
+      animation = section.animate(
+        [{ opacity: 0.65, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 650, easing: 'ease-out' },
+      )
+      observer.disconnect()
+    }, { threshold: 0.15 })
+
+    observer.observe(section)
+    return () => {
+      observer.disconnect()
+      animation?.cancel()
+    }
+  }, [hasSteps])
+
+  if (!hasSteps) return null
 
   return (
         <section
-            className="border-y border-(--color-border-soft) bg-(--color-surface-warm) py-(--space-8) md:py-(--space-5)"
+      ref={sectionRef}
+      className="w-full bg-(--color-surface-warm) px-(--space-4) py-(--space-8) md:px-(--space-8) md:py-(--space-12)"
             aria-labelledby="how-it-works-title"
             >
-        <div className="container">
-            <header className="text-center">
-          <h2 id="how-it-works-title" className="text-[length:var(--font-h4)] leading-[1.4]">
+        <div className="mx-auto w-full">
+            <header className="mx-auto max-w-[36rem] text-center">
+          <h2 id="how-it-works-title" className="text-balance text-[length:var(--font-h4)] leading-[1.25]">
             كيف بتوصلك طعمة البيت؟
           </h2>
           <p className="mt-(--space-2) text-[length:var(--font-label-2)]">
@@ -46,13 +73,13 @@ export default function HowItWorks({ steps = DEFAULT_STEPS }) {
           </p>
         </header>
 
-        <div className="relative mt-4 sm:mt-(--space-10)">
+        <div className="relative mt-(--space-6) md:mt-(--space-8)">
           <div
             className="absolute inset-x-[12.5%] top-7 hidden border-t border-dashed border-(--color-divider-warm) lg:block"
             aria-hidden="true"
           />
 
-          <ol className="relative grid grid-cols-2 gap-3 sm:gap-(--space-8) lg:grid-cols-4">
+          <ol className="relative grid grid-cols-1 gap-x-(--space-6) gap-y-(--space-6) sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, index) => {
               const Icon = step.icon
               return (
@@ -69,10 +96,10 @@ export default function HowItWorks({ steps = DEFAULT_STEPS }) {
                     </span>
                   </div>
 
-                  <h3 className="mt-(--space-4) font-(family-name:--font-body) text-[length:var(--font-body-small)] font-semibold leading-[1.4]">
+                  <h3 className="mt-(--space-3) font-(family-name:--font-body) text-[length:var(--font-body-small)] font-semibold leading-[1.4]">
                     {step.title}
                   </h3>
-                  <p className="mt-(--space-2) max-w-[240px] text-[length:var(--font-caption)] leading-[1.9]">
+                  <p className="mt-(--space-2) max-w-[16rem] text-pretty text-[length:var(--font-caption)] leading-[1.65]">
                     {step.description}
                   </p>
                 </li>
@@ -81,7 +108,7 @@ export default function HowItWorks({ steps = DEFAULT_STEPS }) {
           </ol>
         </div>
 
-        <div className="mt-4 sm:mt-(--space-10) text-center">
+        <div className="mt-(--space-6) text-center md:mt-(--space-8)">
           <Link
             to="/grandmothers"
             className="interactive-button inline-flex h-11 items-center justify-center rounded-(--radius-md) bg-(--color-primary) px-(--space-8) text-[length:var(--font-label-2)] text-(--color-on-primary) hover:bg-(--color-primary-dark)"

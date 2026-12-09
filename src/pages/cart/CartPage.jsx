@@ -1,3 +1,4 @@
+import emptyCartBasket from '../../assets/empty-cart-basket.png'
 import useCart, { removeCartItem } from '../../hooks/useCart'
 import { Link, useSearchParams } from 'react-router-dom'
 
@@ -23,7 +24,7 @@ export default function CartPage() {
   const isOccasion = searchParams.get('type') === 'occasion'
 
   return (
-    <div dir="rtl" className="bg-(--color-background) max-sm:py-4 py-8 text-(--color-text) md:py-12">
+    <div dir="rtl" className={(items.length === 0 && !isOccasion ? 'bg-(--color-surface)' : 'bg-(--color-background)') + ' py-8 text-(--color-text) md:py-12'}>
       <div className="container">
         {isOccasion && (
           <Link to="/occasions" className="text-(--color-primary) underline">
@@ -33,10 +34,20 @@ export default function CartPage() {
 
         <h1 className="my-5 font-heading text-3xl md:text-5xl">سلة التسوق</h1>
 
-        <section className="rounded-(--radius-lg) border border-(--color-border) bg-(--color-surface) p-5 md:p-8">
-          <h2 className="font-heading text-2xl">عناصر الطلب</h2>
+        <section className={items.length > 0 ? "rounded-(--radius-lg) border border-(--color-border) bg-(--color-surface) p-5 md:p-8" : undefined}>
+          {items.length > 0 && <h2 className="font-heading text-2xl">عناصر الطلب</h2>}
           {items.length === 0 ? (
-            <p className="mt-2 text-(--color-text-secondary)">السلة فاضية حاليًا.</p>
+            <div className="mx-auto flex max-w-sm flex-col items-center px-4 pb-10 pt-2 text-center md:pb-16">
+              <img src={emptyCartBasket} alt="" className="size-36 object-contain md:size-44" />
+              <h2 className="mt-2 font-heading text-2xl md:text-3xl">سلتك فارغة حاليًا</h2>
+              <p className="mt-2 text-sm leading-relaxed text-(--color-text-secondary)">
+                يبدو أنك لم تختاري أي منتجات بعد، اكتشفي أشهى منتجات المونة وحضّري بوكسك المفضل.
+              </p>
+              <Link to={isOccasion ? '/occasions' : '/products'}
+                className="mt-5 inline-flex min-h-11 items-center rounded-(--radius-md) bg-(--color-primary) px-5 text-(--color-on-primary) transition-colors hover:bg-(--color-primary-dark)">
+                {isOccasion ? 'تصفّح المناسبات' : 'تصفّحي البوكسات'}
+              </Link>
+            </div>
           ) : (
             <>
               <ul className="mt-4 grid gap-3">

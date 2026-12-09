@@ -15,6 +15,9 @@ function MainLayout() {
       {!isLoginPage && !isRegisterPage && <BackButton />}
       <Outlet />
       <Footer />
+      {!isLoginPage && !isRegisterPage && (
+        <div aria-hidden="true" className="h-[calc(4rem+env(safe-area-inset-bottom))] lg:hidden" />
+      )}
     </>
   )
 }

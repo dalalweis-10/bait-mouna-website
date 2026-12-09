@@ -47,7 +47,7 @@ export default function ProductsSection({ products }) {
   if (!products.length) return null
 
   return (
-    <section className="container section">
+    <section className="section w-full">
       <div className="rounded-(--radius-xl) bg-(--color-surface-warm) p-4 shadow-(--shadow-card) md:p-6">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-(--color-border-soft) pb-4">
           <h2 className="text-[length:var(--font-h4)]">الصناديق الأكثر طلبًا من مطبخ الجدات</h2>
@@ -59,7 +59,7 @@ export default function ProductsSection({ products }) {
 
         <ul className="grid grid-cols-2 gap-2 sm:gap-6 lg:grid-cols-3">
           {products.map((box) => (
-            <li key={box.id} className="w-full max-w-[18rem]"><BoxCard box={box} /></li>
+            <li key={box.id} className="w-full min-w-0"><BoxCard box={box} /></li>
           ))}
         </ul>
       </div>

@@ -78,7 +78,7 @@ export default function SubscriptionCheckoutPage({ base, datesShifted, days, cat
 
   return (
     <SubscriptionFrame title="سلّة الاشتراك" back={base + '/meals'}>
-      <div className="grid gap-5 lg:grid-cols-[1fr_21rem]">
+      <div className="grid gap-5">
         <section className="rounded-xl border border-(--color-border-soft) bg-(--color-surface) p-5">
           {datesShifted && (
             <p role="status" className="mb-4 text-sm">
@@ -88,12 +88,12 @@ export default function SubscriptionCheckoutPage({ base, datesShifted, days, cat
           <Schedule days={days} catalog={catalog} formatPrice={subscriptionPrice}
             editLink={(_, index) => base + '/meals?day=' + index} />
         </section>
-        <section className="grid self-start gap-3 rounded-xl border border-(--color-border-soft) bg-(--color-surface) p-5">
+        <section className="grid gap-3 rounded-xl border border-(--color-border-soft) bg-(--color-surface) p-5">
           <h2 className="text-xl">ملخّص الاشتراك</h2>
-          <dl className="grid gap-2">
+          <dl className="grid gap-2 border-t border-(--color-border-soft) pt-3">
             <div className="flex justify-between gap-3"><dt>مجموع الطبخات</dt><dd><bdi>{subscriptionPrice(subtotal)}</bdi></dd></div>
             <div className="flex justify-between gap-3"><dt>حسم ١٠٪</dt><dd><bdi>{subscriptionPrice(discount)}</bdi></dd></div>
-            <div className="flex justify-between gap-3 font-bold"><dt>المبلغ التقديري</dt><dd><bdi>{subscriptionPrice(subtotal - discount)}</bdi></dd></div>
+            <div className="mt-2 flex justify-between gap-3 border-t border-(--color-border-soft) pt-3 font-bold text-(--color-primary)"><dt>المبلغ التقديري</dt><dd><bdi>{subscriptionPrice(subtotal - discount)}</bdi></dd></div>
           </dl>
 
           {session && <SubscriptionAddress key={session.user.id} addresses={addresses}
@@ -102,10 +102,10 @@ export default function SubscriptionCheckoutPage({ base, datesShifted, days, cat
             disabled={create.isPending || unverified} />}
 
           {session ? (
-            <Button onClick={save} disabled={create.isPending || unverified || !addressReady || needsNewDates}>
+            <Button onClick={save} className="justify-self-end" disabled={create.isPending || unverified || !addressReady || needsNewDates}>
               {create.isPending ? 'جارٍ حفظ الاشتراك…' : 'تابع إلى المحفظة'}
             </Button>
-          ) : <Button onClick={() => navigate('/login', {
+          ) : <Button className="w-fit justify-self-end" onClick={() => navigate('/login', {
             state: { returnTo: base + '/cart' },
           })}>سجّل الدخول لحفظ الاشتراك</Button>}
 

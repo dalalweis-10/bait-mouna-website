@@ -1,0 +1,50 @@
+.home-hero-fade {
+  background:
+    linear-gradient(to top, var(--color-background), transparent 32px),
+    linear-gradient(
+      to left,
+      color-mix(in srgb, var(--color-text-primary) 76%, transparent),
+      color-mix(in srgb, var(--color-text-primary) 60%, transparent) 28%,
+      transparent 67%
+    );
+}
+
+.home-hero-copy h1 {
+  font-size: clamp(2.2rem, 1.65rem + 2.4vw, 4.25rem);
+}
+
+@media (max-width: 767px) {
+  .home-hero-fade {
+    background:
+      linear-gradient(to top, var(--color-background), transparent 32px),
+      linear-gradient(
+        to left,
+        color-mix(in srgb, var(--color-text-primary) 76%, transparent),
+        color-mix(in srgb, var(--color-text-primary) 66%, transparent) 55%,
+        transparent 100%
+      );
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero-image {
+    animation: home-hero-zoom 20s ease-out both;
+  }
+
+  .home-hero-copy > * {
+    animation: home-hero-enter 600ms ease-out both;
+  }
+
+  .home-hero-copy > p:first-of-type { animation-delay: 140ms; }
+  .home-hero-copy > p:last-of-type { animation-delay: 280ms; }
+}
+
+@keyframes home-hero-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes home-hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}

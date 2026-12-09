@@ -1,3 +1,4 @@
+import { FiLock } from 'react-icons/fi'
 import ShippingSuccessModal from '../../components/common/ShippingSuccessModal'
 import { getWallet } from '../../api/walletApi'
 import { useEffect, useRef, useState } from 'react'
@@ -112,7 +113,7 @@ export default function CheckoutPage() {
         }
         const deliverOn = fields.get('deliverOn')
         payload.giftOption = {
-          recipientName: shipToName,
+          recipientName: String(fields.get('giftRecipientName') ?? '').trim() || shipToName,
           recipientPhone: shipToPhone,
           packagingType: gift.packagingType,
           cardMessage,
@@ -228,8 +229,8 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div dir="rtl" className="bg-(--color-background) max-sm:py-4 py-8 text-(--color-text) md:py-12">
-      <div className="container">
+    <div dir="rtl" className="bg-(--color-background) py-8 text-(--color-text) md:py-12">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         {draft.occasion && (
           <button
             type="button"
@@ -240,12 +241,12 @@ export default function CheckoutPage() {
           </button>
         )}
 
-        <h1 className="mb-6 mt-4 font-heading text-3xl md:text-5xl">تأكيد الطلب</h1>
+        <h1 className="mb-5 mt-3 font-heading text-2xl md:text-4xl">تأكيد الطلب</h1>
 
         <div className="grid items-start gap-3 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="grid gap-3 sm:gap-5">
             {draft.internationalShipping && (
-            <section className="mb-5 rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) p-5">
+            <section className="rounded-(--radius-lg) border border-(--color-border-soft) bg-(--color-surface) p-5">
               <h2 className="mb-2 font-heading text-2xl">الشحن الدولي</h2>
               <p>{draft.internationalShipping.countryName} · {draft.internationalShipping.city}</p>
               <p>{draft.internationalShipping.shopName}{draft.internationalShipping.weight != null && ` · ${draft.internationalShipping.weight} غ`}</p>
@@ -256,39 +257,34 @@ export default function CheckoutPage() {
           )}
             {!isQuote && (
             <form ref={deliveryForm} onSubmit={event => event.preventDefault()}>
-              <DeliveryFields values={state?.delivery} />
-              {canConfirmOrder && !international && (
-                <label className="mt-4 grid gap-2">
-                  المدينة
-                  <input name="city" autoComplete="address-level2" maxLength={120} defaultValue={state?.delivery?.city}
-                    className="min-h-11 rounded-lg border border-(--color-border) bg-(--color-surface) px-3" />
-                </label>
-              )}
-              {isReadyOrder && (
-                <div className="mt-4">
-                  <GiftFields enabled={isGift} onToggle={setIsGift} value={gift} onChange={setGift} />
-                </div>
-              )}
-              {isGift && (
-                <label className="mt-4 grid gap-2 rounded-(--radius-lg) border border-(--color-border) bg-(--color-surface) p-5">
-                  تاريخ توصيل الهدية
-                  <input
-                    type="date"
-                    name="deliverOn"
-                    defaultValue={state?.delivery?.deliverOn}
-                    className="min-h-11 rounded-lg border border-(--color-border) bg-(--color-surface) px-3"
-                  />
-                </label>
-              )}
+              <DeliveryFields values={state?.delivery} showCity={canConfirmOrder && !international}>
+                {isReadyOrder && (
+                  <GiftFields embedded enabled={isGift} onToggle={setIsGift} value={gift} onChange={setGift}>
+                    <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+                      <label className="grid min-w-0 gap-1.5 text-sm">
+                        اسم المُهدى إليه
+                        <input name="giftRecipientName" defaultValue={state?.delivery?.giftRecipientName ?? gift.recipientName}
+                          placeholder="اسم المستلم" autoComplete="section-gift name"
+                          className="h-11 w-full min-w-0 rounded-xl border border-(--color-secondary)/55 bg-(--color-surface) px-3 focus:border-(--color-primary) focus:outline-none focus:ring-1 focus:ring-(--color-primary)/30" />
+                      </label>
+                      <label className="grid min-w-0 gap-1.5 text-sm">
+                        تاريخ توصيل الهدية
+                        <input type="date" name="deliverOn" defaultValue={state?.delivery?.deliverOn}
+                          className="h-11 w-full min-w-0 rounded-xl border border-(--color-secondary)/55 bg-(--color-surface) px-3 focus:border-(--color-primary) focus:outline-none focus:ring-1 focus:ring-(--color-primary)/30" />
+                      </label>
+                    </div>
+                  </GiftFields>
+                )}
+              </DeliveryFields>
             </form>
             )}
-            {!isQuote && !international && !pending && !submitted && (
-              <PaymentMethods value={paymentMethod} onChange={setPaymentMethod} />
+            {!isQuote && !international && !submitted && (
+              <PaymentMethods value={paymentMethod} onChange={setPaymentMethod} disabled={pending} />
             )}
             {isInternationalOrder && <p className="font-semibold">طريقة الدفع: المحفظة</p>}
           </div>
 
-          <aside className="grid gap-3">
+          <aside className="grid gap-3 lg:sticky lg:top-24">
             <dialog ref={emptyWalletDialog} aria-labelledby="empty-wallet-title" aria-describedby="empty-wallet-description"
               className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-(--radius-xl) border border-(--color-border-soft) bg-(--color-surface) p-5 text-start text-(--color-text-primary) shadow-(--shadow-card) backdrop:bg-(--color-text-primary)/50 sm:p-7">
               <h2 id="empty-wallet-title" className="font-heading text-2xl">رصيد محفظتك غير كافٍ</h2>
@@ -342,10 +338,12 @@ export default function CheckoutPage() {
                     })
                   }}
                   disabled={pending || (session && !isQuote && !canConfirmOrder)}
-                  className="min-h-11 w-full rounded-full bg-(--color-primary) px-5 text-(--color-on-primary) disabled:opacity-60"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-(--color-primary) px-5 text-(--color-on-primary) disabled:opacity-60"
                 >
+                  {!isQuote && <FiLock size={16} aria-hidden="true" />}
                   {!session ? 'سجّل الدخول لإكمال الطلب' : pending ? 'جارٍ الإرسال…' : isQuote ? 'إرسال طلب عرض السعر' : 'تأكيد الطلب'}
                 </button>
+                {!isQuote && <p className="text-center text-xs text-(--color-text-secondary)">دفع آمن</p>}
                 {!session && <p>سجّلوا الدخول بحساب الزبون قبل الإرسال.</p>}
                 {!isQuote && !canConfirmOrder && <p>تأكيد هالنوع من الطلبات غير متاح حاليًا.</p>}
                 {error && <p role="alert">{error}</p>}

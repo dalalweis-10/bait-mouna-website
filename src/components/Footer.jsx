@@ -22,7 +22,7 @@ export default function Footer() {
         <div>
           <Link to="/" className="inline-flex items-center">
   <img
-    src={import.meta.env.BASE_URL + 'namlia-header-logo.png'}
+    src={import.meta.env.BASE_URL + 'namliya-wordmark.png'}
     alt="نملية"
     className="h-14 w-auto object-contain"
   />
