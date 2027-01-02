@@ -1,0 +1,318 @@
+.namliya-intro {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+}
+
+.namliya-intro[open] { display: grid; place-items: center; }
+.namliya-intro::backdrop { background: transparent; }
+
+.namliya-intro__panel {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  z-index: -2;
+  background: radial-gradient(ellipse at center, var(--color-surface), var(--color-background) 48%, var(--color-secondary) 145%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  transition: transform 750ms cubic-bezier(.68, 0, .28, 1);
+}
+.namliya-intro__panel--left { left: 0; background-position: left; }
+.namliya-intro__panel--right { right: 0; background-position: right; }
+.namliya-intro[data-phase='opening'] .namliya-intro__panel--left { transform: translateX(-101%); }
+.namliya-intro[data-phase='opening'] .namliya-intro__panel--right { transform: translateX(101%); }
+.namliya-intro[data-phase='opening'] :is(.namliya-intro__content, .namliya-intro__leaves) { opacity: 0; }
+
+.namliya-intro__content {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: min(100%, calc(var(--section-spacing) * 7));
+  max-height: 100%;
+  padding: var(--space-4);
+  overflow: auto;
+  text-align: center;
+  transition: opacity 240ms ease;
+}
+.namliya-intro__emblem {
+  display: grid;
+  place-items: center;
+  width: min(76vw, calc(var(--space-12) * 6));
+  aspect-ratio: 260 / 155;
+  filter: drop-shadow(0 0 var(--space-3) var(--color-on-primary));
+}
+.namliya-intro__emblem > * { grid-area: 1 / 1; }
+.namliya-intro__emblem svg { width: 100%; }
+.namliya-intro__emblem h1 {
+  margin: 0;
+  font: 700 clamp(var(--font-h2), 10vw, calc(var(--font-h1) * 1.65)) / 1.1 var(--font-heading);
+  color: var(--color-primary-dark);
+}
+.namliya-intro__ring { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.namliya-intro:is([data-phase='starting'], [data-phase='playing']) .namliya-intro__ring {
+  animation: namliya-intro-draw 1.7s ease-out forwards;
+}
+
+.namliya-intro__waves { display: flex; align-items: center; gap: var(--space-1); height: var(--space-6); }
+.namliya-intro__waves i {
+  width: var(--space-1);
+  height: var(--space-5);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  transform: scaleY(.2);
+}
+.namliya-intro[data-phase='playing'] .namliya-intro__waves i {
+  animation: namliya-intro-wave 850ms ease-in-out infinite alternate;
+}
+.namliya-intro[data-phase='playing'] .namliya-intro__waves i:nth-child(even) { animation-delay: -340ms; }
+.namliya-intro[data-phase='playing'] .namliya-intro__waves i:nth-child(3) { animation-delay: -570ms; }
+
+.namliya-intro__greeting { min-height: calc(var(--space-8) * 2); font-size: var(--font-body-small); }
+.namliya-intro__greeting p { margin: 0; animation: namliya-intro-line 550ms ease both; }
+.namliya-intro__greeting p + p { animation-delay: 2.4s; }
+
+.namliya-intro__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+.namliya-intro__actions button {
+  min-height: var(--space-12);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-xl);
+  font-size: var(--font-label-2);
+  cursor: pointer;
+}
+.namliya-intro__listen { background: var(--color-primary); color: var(--color-on-primary); }
+.namliya-intro__skip { color: var(--color-accent); text-decoration: underline; }
+.namliya-intro__actions button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: var(--space-1); }
+
+.namliya-intro__leaves { position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: opacity 240ms ease; }
+.namliya-intro__leaves i {
+  position: absolute;
+  width: var(--space-4);
+  height: var(--space-8);
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(110deg, var(--color-primary), var(--color-secondary));
+  opacity: .46;
+  animation: namliya-intro-leaf 6s ease-in-out infinite alternate;
+}
+.namliya-intro__leaves i:nth-child(1) { top: 16%; left: 15%; }
+.namliya-intro__leaves i:nth-child(2) { top: 24%; right: 14%; animation-delay: -2s; }
+.namliya-intro__leaves i:nth-child(3) { bottom: 23%; left: 20%; animation-delay: -4s; }
+.namliya-intro__leaves i:nth-child(4) { bottom: 15%; right: 20%; animation-delay: -3s; }
+
+@keyframes namliya-intro-draw { to { stroke-dashoffset: 0; } }
+@keyframes namliya-intro-wave { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+@keyframes namliya-intro-line {
+  from { opacity: 0; transform: translateY(var(--space-2)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes namliya-intro-leaf {
+  from { transform: rotate(-18deg); }
+  to { transform: translateY(var(--space-6)) rotate(12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .namliya-intro * { animation: none !important; transition: none !important; }
+  .namliya-intro__ring { stroke-dashoffset: 0; }
+}
+
+.namliya-intro__emblem {
+  width: auto;
+  aspect-ratio: auto;
+  gap: var(--space-2);
+}
+.namliya-intro__emblem > * { grid-area: auto; }
+.namliya-intro__logo {
+  position: relative;
+  width: clamp(var(--space-12), 19vw, calc(var(--space-12) * 2));
+  aspect-ratio: 122 / 181;
+  overflow: hidden;
+  opacity: .35;
+}
+.namliya-intro__logo img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 279%;
+  max-width: none;
+  height: 100%;
+}
+.namliya-intro:is([data-phase='starting'], [data-phase='playing']) .namliya-intro__logo {
+  animation: namliya-intro-logo-reveal 1.6s ease-out both;
+}
+.namliya-intro:is([data-phase='starting'], [data-phase='playing']) .namliya-intro__emblem h1 {
+  animation: namliya-intro-line 600ms 750ms ease both;
+}
+@keyframes namliya-intro-logo-reveal {
+  from { clip-path: inset(100% 0 0); opacity: .35; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .namliya-intro__logo { opacity: 1; }
+}
+
+/* Hand-drawn intro */
+.namliya-intro__panel {
+  background-image: radial-gradient(ellipse at center,
+    color-mix(in srgb, var(--color-surface) 94%, transparent),
+    color-mix(in srgb, var(--color-background) 86%, transparent) 55%,
+    color-mix(in srgb, var(--color-secondary) 78%, transparent) 120%);
+  background-color: transparent;
+  backdrop-filter: blur(var(--space-2));
+}
+.namliya-intro__emblem {
+  width: min(70vw, calc(var(--space-12) * 5));
+  aspect-ratio: auto;
+  gap: var(--space-1);
+  filter: drop-shadow(0 var(--space-2) var(--space-3)
+    color-mix(in srgb, var(--color-accent) 28%, transparent));
+}
+.namliya-intro__emblem > * { grid-area: auto; }
+.namliya-intro__emblem .namliya-intro__drawing {
+  width: clamp(calc(var(--space-12) * 1.5), 22vw, calc(var(--space-12) * 2.5));
+  overflow: visible;
+}
+.namliya-intro__draw {
+  fill: transparent;
+  stroke: var(--color-primary-dark);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: namliya-pencil 1s ease-out forwards,
+    namliya-ink 450ms 1.8s ease-out forwards;
+}
+.namliya-intro__draw--body { --intro-ink: var(--color-secondary); }
+.namliya-intro__draw--lid {
+  --intro-ink: var(--color-primary);
+  animation-delay: .35s, 1.8s;
+}
+.namliya-intro__draw--cupboard {
+  --intro-ink: transparent;
+  animation-delay: .65s, 1.8s;
+}
+.namliya-intro__emblem .namliya-intro__title {
+  margin: 0;
+  width: 100%;
+  line-height: 0;
+}
+.namliya-intro__title text {
+  font: 700 76px var(--font-heading);
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.2;
+  stroke-dasharray: 105;
+  stroke-dashoffset: 105;
+  animation: namliya-word-pencil 1.35s 1.05s ease-out forwards,
+    namliya-ink 450ms 2.15s ease-out forwards;
+  --intro-ink: var(--color-primary-dark);
+}
+@keyframes namliya-pencil { to { stroke-dashoffset: 0; } }
+@keyframes namliya-word-pencil {
+  from { stroke: var(--color-primary-dark); stroke-dashoffset: 105; }
+  to { stroke: var(--color-primary-dark); stroke-dashoffset: 0; }
+}
+@keyframes namliya-ink { to { fill: var(--intro-ink); } }
+@media (prefers-reduced-motion: reduce) {
+  .namliya-intro__draw, .namliya-intro__title text {
+    stroke-dashoffset: 0;
+    fill: var(--intro-ink);
+  }
+}
+
+/* Original Namliya logo reveal */
+.namliya-intro__emblem {
+  width: min(74vw, calc(var(--space-12) * 7));
+  aspect-ratio: auto;
+}
+.namliya-intro__emblem h1 { width: 100%; line-height: 0; }
+.namliya-intro__original-logo { display: block; width: 100%; height: auto; }
+.namliya-logo-pen {
+  fill: none;
+  stroke: white;
+  stroke-width: 62;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: namliya-logo-reveal 950ms ease-out forwards;
+}
+.namliya-logo-pen--word { animation-delay: .75s; }
+.namliya-intro__logo-finish {
+  opacity: 0;
+  animation: namliya-logo-finish 400ms 1.65s ease-out forwards;
+}
+@keyframes namliya-logo-reveal { to { stroke-dashoffset: 0; } }
+@keyframes namliya-logo-finish { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .namliya-intro__logo-finish { opacity: 1; }
+}
+
+/* Draw the original Namliya logo */
+.namliya-intro__emblem {
+  width: min(74vw, calc(var(--space-12) * 7));
+  aspect-ratio: auto;
+}
+.namliya-intro__emblem h1 { width: 100%; line-height: 0; }
+.namliya-exact-logo { display: block; width: 100%; height: auto; overflow: visible; }
+.namliya-exact-logo__ink {
+  fill: none;
+  stroke: var(--color-primary-dark);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: namliya-trace-clear 450ms 2.4s ease both;
+}
+.namliya-exact-logo__ink path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: namliya-trace-line 1.1s ease-in-out forwards;
+}
+.namliya-exact-logo__ink .namliya-exact-logo__lid { animation-delay: .35s; }
+.namliya-exact-logo__ink .namliya-exact-logo__detail { animation-delay: .65s; }
+.namliya-exact-logo__ink .namliya-exact-logo__word { animation-delay: 1s; }
+.namliya-exact-logo__ink .namliya-exact-logo__dots { animation-delay: 1.55s; }
+.namliya-exact-logo__color {
+  opacity: 0;
+  animation: namliya-trace-color 500ms 2.3s ease forwards;
+}
+@keyframes namliya-trace-line { to { stroke-dashoffset: 0; } }
+@keyframes namliya-trace-color { to { opacity: 1; } }
+@keyframes namliya-trace-clear { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .namliya-exact-logo__ink { opacity: 0; }
+  .namliya-exact-logo__color { opacity: 1; }
+}
+
+/* Single-layer intro fade */
+.namliya-intro {
+  background: radial-gradient(ellipse at center,
+    color-mix(in srgb, var(--color-surface) 94%, transparent),
+    color-mix(in srgb, var(--color-background) 86%, transparent) 55%,
+    color-mix(in srgb, var(--color-secondary) 78%, transparent) 120%);
+  backdrop-filter: blur(var(--space-2));
+  opacity: 1;
+  transition: opacity 750ms ease;
+}
+.namliya-intro[data-phase='opening'] {
+  opacity: 0;
+}
+.namliya-intro[data-phase='opening'] :is(.namliya-intro__content, .namliya-intro__leaves) {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .namliya-intro { transition: none; }
+}
+
+/* Greeting reading time */
+.namliya-intro__greeting p + p { animation-delay: 1.65s; }

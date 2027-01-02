@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { addCartItem } from '../../hooks/useCart'
 import useProducts from '../../hooks/useProducts'
 import ProductOverview from './components/ProductReviews/ProductReviews'
@@ -32,13 +33,16 @@ const getBoxGrandMotherName = (box) => {
 export default function BoxDetailsPage() {
   const navigate = useNavigate()
   const { id } = useParams()
+  const checkoutTimer = useRef(null)
+
+  useEffect(() => () => window.clearTimeout(checkoutTimer.current), [id])
 
   function addBoxToCart(box, quantity) {
     const price = Number(box.price)
 
     if (!box.available || box.price == null || !Number.isFinite(price)) return
 
-    addCartItem({
+    const items = addCartItem({
       id: `box:${box.id}`,
       boxId: box.id,
       type: 'ready-box',
@@ -49,7 +53,10 @@ export default function BoxDetailsPage() {
       contents: box.contents ?? [],
     })
 
-    navigate('/cart')
+    window.clearTimeout(checkoutTimer.current)
+    checkoutTimer.current = window.setTimeout(() => {
+      navigate('/checkout', { state: { orderDraft: { items } } })
+    }, 1250)
   }
 
   const { data: box, isLoading, isError, error, refetch } = useProductDetails(id)
